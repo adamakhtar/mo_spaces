@@ -1,0 +1,4 @@
+class <%= group_user_class_name %> < ApplicationRecord
+  belongs_to :<%= user_class_name.underscore %>
+  belongs_to :<%= group_class_name.underscore %>
+end

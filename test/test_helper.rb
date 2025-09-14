@@ -1,6 +1,16 @@
 # Configure Rails Environment
 ENV["RAILS_ENV"] = "test"
 
+module TestPaths
+  def self.project_root_path
+    Pathname.new(File.expand_path("..", __dir__))
+  end
+
+  def self.tmp_path
+    project_root_path.join("tmp")
+  end
+end
+
 require_relative "../test/dummy/config/environment"
 ActiveRecord::Migrator.migrations_paths = [ File.expand_path("../test/dummy/db/migrate", __dir__) ]
 require "rails/test_help"

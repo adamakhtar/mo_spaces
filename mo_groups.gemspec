@@ -5,18 +5,18 @@ Gem::Specification.new do |spec|
   spec.version     = MoGroups::VERSION
   spec.authors     = [ "Adam Akhtar" ]
   spec.email       = [ "adamsubscribe@googlemail.com" ]
-  spec.homepage    = "TODO"
-  spec.summary     = "TODO: Summary of MoGroups."
-  spec.description = "TODO: Description of MoGroups."
+  spec.homepage    = "https://github.com/adamakhtar/mo_groups"
+  spec.summary     = "Rails engine for managing users in multiple group types"
+  spec.description = "A mountable Rails engine that provides functionality for managing users in multiple group types (e.g., Company, Team) with roles, invitations, and configurable data handling."
   spec.license     = "MIT"
 
   # Prevent pushing this gem to RubyGems.org. To allow pushes either set the "allowed_push_host"
   # to allow pushing to a single host or delete this section to allow pushing to any host.
-  spec.metadata["allowed_push_host"] = "TODO: Set to 'http://mygemserver.com'"
+  spec.metadata["allowed_push_host"] = "https://rubygems.org"
 
   spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["source_code_uri"] = "TODO: Put your gem's public repo URL here."
-  spec.metadata["changelog_uri"] = "TODO: Put your gem's CHANGELOG.md URL here."
+  spec.metadata["source_code_uri"] = "https://github.com/adamakhtar/mo_groups"
+  spec.metadata["changelog_uri"] = "https://github.com/adamakhtar/mo_groups/blob/main/CHANGELOG.md"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
     Dir["{app,config,db,lib}/**/*", "MIT-LICENSE", "Rakefile", "README.md"]
