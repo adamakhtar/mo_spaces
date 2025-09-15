@@ -32,4 +32,13 @@ class Space < ApplicationRecord
       return {success: false, error: :invalid_record, invalid_record: space_user}
     end
   end
+
+  def remove_user(user:)
+    space_user = space_users.find_by(user: user)
+    return {success: false, error: :not_a_member, error_message: "user is not a member of the space"} if !space_user
+    return {success: false, error: :owner_cannot_be_removed, error_message: "owner cannot be removed from a space"} if space_user.owner_role?
+
+    space_user.destroy
+    return {success: true}
+  end
 end
