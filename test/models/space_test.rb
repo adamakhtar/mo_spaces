@@ -126,6 +126,100 @@ class SpaceTest < ActiveSupport::TestCase
     assert_equal "user is not a member of the space", result[:error_message]
   end
 
+  #########################################################
+  # change_role
+  #########################################################
+
+   test "#change_role is successful with valid user and role" do
+     space = create_space
+     user = create_user
+     space_user = create_space_user(space: space, user: user, role: :standard)
+
+     result = nil
+     assert_changes -> { space_user.reload.role }, from: "standard", to: "admin" do
+       result = space.change_role(user: user, role: :admin)
+     end
+     assert result[:success]
+   end
+
+  test "#change_role fails when attempting to change the role of a user who is not a member" do
+    space = create_space
+    user = create_user
+
+    result = nil
+    assert_no_difference "SpaceUser.count" do
+      result = space.change_role(user: user, role: :admin)
+    end
+    refute result[:success]
+    assert_equal :not_a_member, result[:error]
+    assert_equal "user is not a member of the space", result[:error_message]
+  end
+
+  test "#change_role fails when attempting to change the role of the owner" do
+    space = create_space
+    user = create_user
+    space_user = create_space_user(space: space, user: user, role: :owner)
+
+    result = nil
+    assert_no_changes -> { space_user.reload.role } do
+      result = space.change_role(user: user, role: :admin)
+    end
+    refute result[:success]
+    assert_equal :cannot_change_owner_role, result[:error]
+    assert_equal "owner cannot be changed to a different role", result[:error_message]
+  end
+
+  #########################################################
+  # change_owner
+  #########################################################
+
+  test "#change_owner is successful and changes the owner to a new user and changes the old owner to admin" do
+    space = create_space
+    owner_user = create_user
+    owner_space_user = create_space_user(space: space, user: owner_user, role: :owner)
+    standard_user = create_user(email: "test2@test.com")
+    standard_space_user = create_space_user(space: space, user: standard_user, role: :standard)
+
+    result = nil
+    assert_changes -> { owner_space_user.reload.role }, from: "owner", to: "admin" do
+      assert_changes -> { standard_space_user.reload.role }, from: "standard", to: "owner" do
+        result = space.change_owner(to: standard_user)
+      end
+    end
+    assert result[:success]
+  end
+
+  test "#change_owner fails when attempting to change the owner to a user who is not a member" do
+    space = create_space
+    owner_user = create_user
+    owner_space_user = create_space_user(space: space, user: owner_user, role: :owner)
+    other_user = create_user(email: "test2@test.com")
+
+    result = nil
+    assert_no_changes -> { SpaceUser.count } do
+      result = space.change_owner(to: other_user)
+    end
+
+    owner_space_user.reload
+    refute result[:success]
+    assert owner_space_user.owner_role?
+    assert_equal owner_space_user.space_id, space.id
+    assert_equal :not_a_member, result[:error]
+    assert_equal "user is not a member of the space", result[:error_message]
+  end
+
+  test "#change_owner fails when attempting to change the owner to the same user" do
+    space = create_space
+    owner_user = create_user
+    owner_space_user = create_space_user(space: space, user: owner_user, role: :owner)
+
+    result = space.change_owner(to: owner_user)
+
+    refute result[:success]
+    assert_equal :already_the_owner, result[:error]
+    assert_equal "user is already the owner of the space", result[:error_message]
+  end
+
   def delete_model_files
     models_dir = Rails.root.join("app/models")
 

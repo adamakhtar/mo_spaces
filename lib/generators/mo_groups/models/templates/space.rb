@@ -41,4 +41,33 @@ class Space < ApplicationRecord
     space_user.destroy
     return {success: true}
   end
+
+  def change_role(user:, role:)
+    space_user = space_users.find_by(user: user)
+    return {success: false, error: :not_a_member, error_message: "user is not a member of the space"} if !space_user
+    return {success: false, error: :cannot_change_owner_role, error_message: "owner cannot be changed to a different role"} if space_user.owner_role?
+
+    if space_user.update(role: role)
+      return {success: true}
+    else
+      return {success: false, error: :invalid_record, invalid_record: space_user}
+    end
+  end
+
+  def change_owner(to:)
+    current_owner = space_users.find_by(role: :owner)
+    new_owner = space_users.find_by(user: to)
+    return {success: false, error: :not_a_member, error_message: "user is not a member of the space"} if !new_owner
+    return {success: false, error: :already_the_owner, error_message: "user is already the owner of the space"} if new_owner.owner_role?
+
+    self.class.transaction do
+      current_owner.update!(role: :admin)
+      new_owner.update!(role: :owner)
+    end
+
+    return {success: true, new_owner: new_owner, old_owner: current_owner}
+
+  rescue ActiveRecord::RecordInvalid => e
+    return {success: false, error: :invalid_record, invalid_record: e.record}
+  end
 end
