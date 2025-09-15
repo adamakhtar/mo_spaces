@@ -1,8 +1,7 @@
-class CreateUsers < ActiveRecord::Migration[8.0]
+class CreateUsers < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
   def change
     create_table :users do |t|
       t.string :email, null: false
-
       t.timestamps
     end
 

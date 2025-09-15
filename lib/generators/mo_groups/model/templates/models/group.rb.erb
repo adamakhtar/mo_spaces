@@ -1,5 +1,0 @@
-class <%= group_class_name %> < ApplicationRecord
-  has_many :<%= group_user_class_name.underscore.pluralize %>, dependent: :destroy
-  has_many :<%= user_class_name.underscore.pluralize %>, through: :<%= group_user_class_name.underscore.pluralize %>
-  has_many :<%= invitation_class_name.underscore.pluralize %>, dependent: :destroy
-end
