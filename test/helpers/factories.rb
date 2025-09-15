@@ -1,14 +1,14 @@
 module Factories
   def create_space()
-    Space.create!()
+    ::Space.create!()
   end
 
   def create_user(attrs={})
-    User.create!(valid_user_attributes(attrs))
+    ::User.create!(valid_user_attributes(attrs))
   end
 
   def create_space_user(space:, user:, role:)
-    SpaceUser.create!(space: space, user: user, role: role)
+    ::SpaceUser.create!(space: space, user: user, role: role)
   end
 
   def valid_user_attributes(attrs={})

@@ -1,15 +1,6 @@
 require "test_helper"
 
 class SpaceTest < ActiveSupport::TestCase
-  def setup
-    delete_model_files
-    generate_models
-  end
-
-  def teardown
-    # delete_model_files
-  end
-
   #########################################################
   # create_with_owner
   #########################################################
@@ -218,26 +209,5 @@ class SpaceTest < ActiveSupport::TestCase
     refute result[:success]
     assert_equal :already_the_owner, result[:error]
     assert_equal "user is already the owner of the space", result[:error_message]
-  end
-
-  def delete_model_files
-    models_dir = Rails.root.join("app/models")
-
-    models = [
-      "space.rb",
-      "space_user.rb",
-      "space_invitation.rb",
-      "user.rb",
-    ]
-
-    Dir.entries(models_dir).each do |file|
-      if models.include?(file)
-        File.delete(models_dir.join(file))
-      end
-    end
-  end
-
-  def generate_models
-    Rails::Generators.invoke("mo_groups:models", [], destination_root: Rails.root)
   end
 end

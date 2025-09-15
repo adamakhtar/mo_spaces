@@ -11,14 +11,21 @@ module TestPaths
   end
 end
 
+require_relative "helpers/suite_cleaner"
+SuiteCleaner.prepare(TestPaths.project_root_path) # must come before loading the dummmy app
+
 require_relative "../test/dummy/config/environment"
 ActiveRecord::Migrator.migrations_paths = [ File.expand_path("../test/dummy/db/migrate", __dir__) ]
 require "rails/test_help"
 require "debug"
-
 require_relative "helpers/factories"
 
 include Factories
+
+# Cleanup after all tests complete
+Minitest.after_run do
+  SuiteCleaner.cleanup(TestPaths.project_root_path)
+end
 
 # Load fixtures from the engine
 if ActiveSupport::TestCase.respond_to?(:fixture_paths=)
