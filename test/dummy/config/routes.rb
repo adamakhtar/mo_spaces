@@ -11,4 +11,7 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+
+  # to provide a simple way to sign in and out for tests.
+  resources :sessions, only: [ :create, :destroy ]
 end
