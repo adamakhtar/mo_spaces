@@ -43,10 +43,12 @@ module SuiteCleaner
     require File.expand_path("lib/generators/mo_groups/models/models_generator", project_root_path)
     require File.expand_path("lib/generators/mo_groups/controllers/controllers_generator", project_root_path)
     require File.expand_path("lib/generators/mo_groups/views/views_generator", project_root_path)
+    require File.expand_path("lib/generators/mo_groups/tests/tests_generator", project_root_path)
 
-    destination_root = File.expand_path("test/dummy", project_root_path)
-    Rails::Generators.invoke("mo_groups:models", [], destination_root: destination_root)
-    Rails::Generators.invoke("mo_groups:controllers", [], destination_root: destination_root)
-    Rails::Generators.invoke("mo_groups:views", [], destination_root: destination_root)
+    dummy_root_path = File.expand_path("test/dummy", project_root_path)
+    Rails::Generators.invoke("mo_groups:models", [], destination_root: dummy_root_path)
+    Rails::Generators.invoke("mo_groups:controllers", [], destination_root: dummy_root_path)
+    Rails::Generators.invoke("mo_groups:views", [], destination_root: dummy_root_path)
+    Rails::Generators.invoke("mo_groups:tests", [], destination_root: dummy_root_path)
   end
 end

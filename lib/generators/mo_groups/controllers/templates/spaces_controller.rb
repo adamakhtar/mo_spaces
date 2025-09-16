@@ -1,5 +1,5 @@
 class SpacesController < ApplicationController
   def index
-    @spaces = Space.all_for_user(user: Current.user)
+    @spaces = Space.all
   end
 end

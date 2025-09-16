@@ -8,8 +8,10 @@ module MoGroups
 
       def generate_tests
         tests_path = Pathname.new(destination_root).join("test")
-        template "helpers/fixtures.rb", tests_path.join("helpers/fixtures.rb")
+        template "helpers/factories.rb", tests_path.join("helpers/factories.rb")
+
         directory "models", tests_path.join("models")
+        directory "controllers", tests_path.join("controllers")
       end
     end
   end
