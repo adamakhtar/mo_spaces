@@ -1,4 +1,6 @@
 require "test_helper"
+require Rails.root.join("test/helpers/factories")
+include Factories
 
 class SpaceTest < ActiveSupport::TestCase
   #########################################################

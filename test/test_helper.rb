@@ -18,9 +18,6 @@ require_relative "../test/dummy/config/environment"
 ActiveRecord::Migrator.migrations_paths = [ File.expand_path("../test/dummy/db/migrate", __dir__) ]
 require "rails/test_help"
 require "debug"
-require_relative "helpers/factories"
-
-include Factories
 
 # Cleanup after all tests complete
 Minitest.after_run do
