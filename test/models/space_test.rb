@@ -72,49 +72,17 @@ class SpaceTest < ActiveSupport::TestCase
     assert_equal :already_member, result[:error]
   end
 
-  #########################################################
-  # remove_user
-  #########################################################
-
-  test "#remove_user is successful with valid user" do
-    space = create_space
-    owner_user = create_user
-    owner_space_user = create_space_user(space: space, user: owner_user, role: :owner)
-    standard_user = create_user(email: "test2@test.com")
-    standard_space_user = create_space_user(space: space, user: standard_user, role: :standard)
-
-    result = nil
-    assert_difference "SpaceUser.where(id: #{standard_space_user.id}).count", -1 do
-      result = space.remove_user(user: standard_user)
-    end
-    assert result[:success]
-  end
-
-  test "#remove_user fails when attempting to remove the owner" do
-    space = create_space
-    owner_user = create_user
-    owner_space_user = create_space_user(space: space, user: owner_user, role: :owner)
-
-    result = nil
-    assert_no_difference "SpaceUser.count" do
-      result = space.remove_user(user: owner_user)
-    end
-    refute result[:success]
-    assert_equal :owner_cannot_be_removed, result[:error]
-    assert_equal "owner cannot be removed from a space", result[:error_message]
-  end
-
-  test "#remove_user fails when attempting to remove a user who is not a member" do
+  test "#add_user raises error when attempting to add a user who is already tombstoned in the space" do
     space = create_space
     user = create_user
+    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned)
 
-    result = nil
     assert_no_difference "SpaceUser.count" do
-      result = space.remove_user(user: user)
+      assert_raises Space::UserAlreadyTombstonedError do
+        result = space.add_user(user: user, role: :owner)
+        refute result[:success]
+      end
     end
-    refute result[:success]
-    assert_equal :not_a_member, result[:error]
-    assert_equal "user is not a member of the space", result[:error_message]
   end
 
   #########################################################
@@ -158,6 +126,19 @@ class SpaceTest < ActiveSupport::TestCase
     refute result[:success]
     assert_equal :cannot_change_owner_role, result[:error]
     assert_equal "owner cannot be changed to a different role", result[:error_message]
+  end
+
+  test "#change_role raises error when attempting to change the role of a tombstoned user" do
+    space = create_space
+    user = create_user
+    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned)
+
+    assert_no_changes -> { space_user.role } do
+      assert_raises Space::UserAlreadyTombstonedError do
+        result = space.change_role(user: user, role: :admin)
+        refute result[:success]
+      end
+    end
   end
 
   #########################################################
@@ -211,6 +192,21 @@ class SpaceTest < ActiveSupport::TestCase
     assert_equal "user is already the owner of the space", result[:error_message]
   end
 
+  test "#change_owner raises error when attempting to change the owner to a user who is already tombstoned" do
+    space = create_space
+    owner_user = create_user
+    owner_space_user = create_space_user(space: space, user: owner_user, role: :owner)
+    tombstoned_user = create_user(email: "test2@test.com")
+    tombstoned_space_user = create_space_user(space: space, user: nil, email: tombstoned_user.email, role: :tombstoned)
+
+    assert_no_changes -> { [tombstoned_space_user.role, owner_space_user.role] } do
+      assert_raises Space::UserAlreadyTombstonedError do
+        result = space.change_owner(to: tombstoned_user)
+        refute result[:success]
+      end
+    end
+  end
+
   #########################################################
   # tombstone_user
   #########################################################
@@ -249,7 +245,7 @@ class SpaceTest < ActiveSupport::TestCase
   test "#tombstone_user raises error when attempting to tombstone a user who is already tombstoned" do
     space = create_space
     user = create_user
-    space_user = create_space_user(space: space, user: user, role: :tombstoned, email: "test@test.com", tombstoned_at: Time.now)
+    space_user = create_space_user(space: space, user: nil, role: :tombstoned, email: "test@test.com", tombstoned_at: Time.now)
 
     assert_no_changes -> { space_user.attributes } do
       assert_raises Space::UserAlreadyTombstonedError do
@@ -272,4 +268,76 @@ class SpaceTest < ActiveSupport::TestCase
     assert_equal :cannot_tombstone_owner, result[:error]
     assert_equal "owner cannot be tombstoned", result[:error_message]
   end
+
+  #########################################################
+  # ressurect_user
+  #########################################################
+
+  test "#ressurect_user is success when given a user who is tombstoned" do
+    space = create_space
+    user = create_user
+    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned)
+
+    assert_changes -> { space_user.reload.role }, from: "tombstoned", to: "standard" do
+      result = space.ressurect_user(user: user, role: :standard)
+
+      assert result[:success]
+      assert result[:space_user].tombstoned_at.blank?
+      assert_equal space.id, result[:space_user].space_id
+      assert_equal user.id, result[:space_user].user_id
+      # tombstoned attributes are blanked out as user is now source of truth
+      assert_nil result[:space_user].email
+    end
+  end
+
+  test "#ressurect_user fails when given a user who is not tombstoned" do
+    space = create_space
+    user = create_user
+    space_user = create_space_user(space: space, user: user, role: :standard)
+
+    result = nil
+    assert_no_changes -> { space_user.reload.role } do
+      result = space.ressurect_user(user: user, role: :standard)
+    end
+
+    refute result[:success]
+    assert_equal :user_not_tombstoned, result[:error]
+    assert_equal "cannot ressurect a user who is not tombstoned", result[:error_message]
+    assert_equal user.id, space_user.user_id
+  end
+
+  test "#ressurect_user fails when attempting to assign a role of owner" do
+    space = create_space
+    user = create_user
+    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned)
+
+    result = nil
+    assert_no_changes -> { space_user.reload.role } do
+      result = space.ressurect_user(user: user, role: :owner)
+    end
+
+    refute result[:success]
+    assert_equal :invalid_role, result[:error]
+    assert_equal "cannot assign owner role when resurrecting a user", result[:error_message]
+    assert_nil space_user.user_id
+  end
+
+  test "#ressurect_user fails when attempting to assign a role of tombstoned" do
+    space = create_space
+    user = create_user
+    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned)
+
+    result = nil
+    assert_no_changes -> { space_user.reload.role } do
+      result = space.ressurect_user(user: user, role: :tombstoned)
+    end
+
+    refute result[:success]
+    assert_equal :invalid_role, result[:error]
+    assert_equal "cannot assign tombstoned role when resurrecting a user", result[:error_message]
+    assert_nil space_user.user_id
+  end
 end
+
+
+# Fix space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned)

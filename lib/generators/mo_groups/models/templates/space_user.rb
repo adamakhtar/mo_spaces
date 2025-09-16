@@ -18,4 +18,14 @@ class SpaceUser < ApplicationRecord
     self.tombstoned_at = Time.current
     self.role = :tombstoned
   end
+
+  def prepare_for_ressurrection(user:, role:)
+    TOMBSTONE_ATTRIBUTES.each do |attribute|
+      self[attribute] = nil
+    end
+
+    self.user_id = user.id
+    self.tombstoned_at = nil
+    self.role = role
+  end
 end

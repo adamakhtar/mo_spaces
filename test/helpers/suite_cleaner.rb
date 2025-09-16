@@ -13,8 +13,9 @@ module SuiteCleaner
   end
 
   def self.delete_model_files(project_root_path)
-    puts "Deleting model files, #{project_root_path}"
+
     models_dir = File.expand_path("test/dummy/app/models", project_root_path)
+
 
     models = [
       "space.rb",

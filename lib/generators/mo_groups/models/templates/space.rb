@@ -1,6 +1,12 @@
 class Space < ApplicationRecord
   has_many :space_invitations, dependent: :destroy
-  has_many :space_users, dependent: :destroy
+
+  has_many :space_users, dependent: :destroy do
+    def lookup_tombstoned(email:)
+      self.tombstoned_role.find_by(email:)
+    end
+  end
+
   has_many :users, through: :space_users
 
   def self.create_with_owner(user:)
@@ -21,6 +27,8 @@ class Space < ApplicationRecord
   end
 
   def add_user(user:, role: :standard)
+    enforce_user_not_tombstoned!(user:)
+
     return {success: false, error: :already_member} if space_users.exists?(user: user)
     return {success: false, error: :invalid_role, error_message: "only one owner can exist in a space"} if role == :owner
 
@@ -33,16 +41,9 @@ class Space < ApplicationRecord
     end
   end
 
-  def remove_user(user:)
-    space_user = space_users.find_by(user: user)
-    return {success: false, error: :not_a_member, error_message: "user is not a member of the space"} if !space_user
-    return {success: false, error: :owner_cannot_be_removed, error_message: "owner cannot be removed from a space"} if space_user.owner_role?
-
-    space_user.destroy
-    return {success: true}
-  end
-
   def change_role(user:, role:)
+    enforce_user_not_tombstoned!(user:)
+
     space_user = space_users.find_by(user: user)
     return {success: false, error: :not_a_member, error_message: "user is not a member of the space"} if !space_user
     return {success: false, error: :cannot_change_owner_role, error_message: "owner cannot be changed to a different role"} if space_user.owner_role?
@@ -55,6 +56,8 @@ class Space < ApplicationRecord
   end
 
   def change_owner(to:)
+    enforce_user_not_tombstoned!(user: to)
+
     current_owner = space_users.find_by(role: :owner)
     new_owner = space_users.find_by(user: to)
     return {success: false, error: :not_a_member, error_message: "user is not a member of the space"} if !new_owner
@@ -72,10 +75,10 @@ class Space < ApplicationRecord
   end
 
   def tombstone_user(user:)
+    enforce_user_not_tombstoned!(user:)
+
     space_user = space_users.find_by(user: user)
     return {success: false, error: :not_a_member, error_message: "user is not a member of the space"} if !space_user
-
-    raise UserAlreadyTombstonedError.new(user: user, space: self, space_user: space_user) if space_user.tombstoned_role?
     return {success: false, error: :cannot_tombstone_owner, error_message: "owner cannot be tombstoned"} if space_user.owner_role?
 
     space_user.prepare_for_tombstone
@@ -85,6 +88,27 @@ class Space < ApplicationRecord
     else
       return {success: false, error: :invalid_record, invalid_record: space_user}
     end
+  end
+
+  def ressurect_user(user:, role:)
+    space_user = space_users.lookup_tombstoned(email: user.email)
+    return {success: false, error: :user_not_tombstoned, error_message: "cannot ressurect a user who is not tombstoned"} if !space_user
+    return {success: false, error: :invalid_role, error_message: "cannot assign #{role} role when resurrecting a user"} if role == :owner || role == :tombstoned
+
+    space_user.prepare_for_ressurrection(user:, role:)
+
+    if space_user.save
+      return {success: true, space_user: space_user}
+    else
+      return {success: false, error: :invalid_record, invalid_record: space_user}
+    end
+  end
+
+  private
+
+  def enforce_user_not_tombstoned!(user:)
+    tombstoned_space_user = space_users.lookup_tombstoned(email: user.email)
+    raise UserAlreadyTombstonedError.new(user: user, space: self, space_user: tombstoned_space_user) if tombstoned_space_user
   end
 
   class UserAlreadyTombstonedError < StandardError
