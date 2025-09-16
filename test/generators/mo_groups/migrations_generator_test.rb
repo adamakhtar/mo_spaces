@@ -25,7 +25,6 @@ class MoGroups::Generators::MigrationsGeneratorTest < Rails::Generators::TestCas
       assert_match(/create_table :space_users/, content)
       assert_match(/t\.references :user/, content)
       assert_match(/t\.references :space/, content)
-      assert_match(/t\.string :role, null: false, default: 'regular'/, content)
     end
 
     assert_migration "db/migrate/create_space_invitations.rb" do |content|

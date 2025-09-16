@@ -16,15 +16,15 @@ class MoGroups::Generators::ModelsGeneratorTest < Rails::Generators::TestCase
     end
 
     assert_file "app/models/space.rb" do |content|
-      assert_match(/class space < ApplicationRecord/, content)
+      assert_match(/class Space < ApplicationRecord/, content)
     end
 
     assert_file "app/models/space_user.rb" do |content|
-      assert_match(/class spaceUser < ApplicationRecord/, content)
+      assert_match(/class SpaceUser < ApplicationRecord/, content)
     end
 
     assert_file "app/models/space_invitation.rb" do |content|
-      assert_match(/class spaceInvitation < ApplicationRecord/, content)
+      assert_match(/class SpaceInvitation < ApplicationRecord/, content)
     end
   end
 end
