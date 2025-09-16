@@ -8,6 +8,7 @@ module MoGroups
 
       def generate_models
         models_path = Pathname.new(destination_root).join("app/models")
+        template "current.rb", models_path.join("current.rb")
         template "user.rb", models_path.join("user.rb")
         template "space.rb", models_path.join("space.rb")
         template "space_user.rb", models_path.join("space_user.rb")
