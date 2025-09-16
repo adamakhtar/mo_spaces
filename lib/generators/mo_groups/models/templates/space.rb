@@ -70,4 +70,26 @@ class Space < ApplicationRecord
   rescue ActiveRecord::RecordInvalid => e
     return {success: false, error: :invalid_record, invalid_record: e.record}
   end
+
+  def tombstone_user(user:)
+    space_user = space_users.find_by(user: user)
+    return {success: false, error: :not_a_member, error_message: "user is not a member of the space"} if !space_user
+
+    raise UserAlreadyTombstonedError.new(user: user, space: self, space_user: space_user) if space_user.tombstoned_role?
+    return {success: false, error: :cannot_tombstone_owner, error_message: "owner cannot be tombstoned"} if space_user.owner_role?
+
+    space_user.prepare_for_tombstone
+    if space_user.save
+
+      return {success: true}
+    else
+      return {success: false, error: :invalid_record, invalid_record: space_user}
+    end
+  end
+
+  class UserAlreadyTombstonedError < StandardError
+    def initialize(user:, space:, space_user:)
+      super("User (#{user.id}) is already tombstoned in space (#{space.id}). Tombstoned at #{space_user.tombstoned_at}")
+    end
+  end
 end

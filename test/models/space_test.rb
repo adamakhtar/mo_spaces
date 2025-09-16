@@ -210,4 +210,66 @@ class SpaceTest < ActiveSupport::TestCase
     assert_equal :already_the_owner, result[:error]
     assert_equal "user is already the owner of the space", result[:error_message]
   end
+
+  #########################################################
+  # tombstone_user
+  #########################################################
+
+  test "#tombstone_user is successful and orphans the space_user from its user and copies essential attributes across" do
+    space = create_space
+    user = create_user(email: "test@test.com")
+    space_user = create_space_user(space: space, user: user, email: nil, role: :standard)
+
+    result = nil
+    assert_changes -> { space_user.reload.user_id }, from: user.id, to: nil do
+      result = space.tombstone_user(user: user)
+    end
+
+    assert result[:success]
+    assert space_user.tombstoned_role?
+    assert space_user.tombstoned_at.present?
+    # attributes are copied from the user to the space_user
+    assert_equal user.email, space_user.email
+    # other attributes are not changed
+    assert_equal space_user.space_id, space.id
+    assert_equal space_user.role, "tombstoned"
+  end
+
+  test "#tombstone_user fails when attempting to tomstone a user who is not a member" do
+    space = create_space
+    user = create_user
+
+    result = space.tombstone_user(user: user)
+
+    refute result[:success]
+    assert_equal :not_a_member, result[:error]
+    assert_equal "user is not a member of the space", result[:error_message]
+  end
+
+  test "#tombstone_user raises error when attempting to tombstone a user who is already tombstoned" do
+    space = create_space
+    user = create_user
+    space_user = create_space_user(space: space, user: user, role: :tombstoned, email: "test@test.com", tombstoned_at: Time.now)
+
+    assert_no_changes -> { space_user.attributes } do
+      assert_raises Space::UserAlreadyTombstonedError do
+        result = space.tombstone_user(user: user)
+      end
+    end
+  end
+
+  test "#tombstone_user fails when attempting to tomstone a user who is the owner" do
+    space = create_space
+    user = create_user
+    space_user = create_space_user(space: space, user: user, role: :owner)
+
+    result = nil
+    assert_no_changes -> { space_user.attributes } do
+      result = space.tombstone_user(user: user)
+    end
+
+    refute result[:success]
+    assert_equal :cannot_tombstone_owner, result[:error]
+    assert_equal "owner cannot be tombstoned", result[:error_message]
+  end
 end

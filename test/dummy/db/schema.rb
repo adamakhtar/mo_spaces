@@ -34,13 +34,15 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_15_182761) do
     t.bigint "user_id"
     t.bigint "space_id", null: false
     t.integer "role", null: false
-    t.integer "status", default: 0, null: false
-    t.datetime "status_changed_at"
+    t.datetime "tombstoned_at"
+    t.string "email"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["space_id"], name: "index_space_users_on_space_id"
     t.index ["user_id", "space_id"], name: "index_space_users_on_user_and_space", unique: true
     t.index ["user_id"], name: "index_space_users_on_user_id"
+    t.check_constraint "tombstoned_at IS NULL OR tombstoned_at IS NOT NULL AND email IS NOT NULL", name: "email_required_when_tombstoned"
+    t.check_constraint "tombstoned_at IS NULL OR tombstoned_at IS NOT NULL AND role <> 0", name: "tombstoned_cannot_be_owner"
   end
 
   create_table "spaces", force: :cascade do |t|

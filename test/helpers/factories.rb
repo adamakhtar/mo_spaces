@@ -7,8 +7,8 @@ module Factories
     ::User.create!(valid_user_attributes(attrs))
   end
 
-  def create_space_user(space:, user:, role:)
-    ::SpaceUser.create!(space: space, user: user, role: role)
+  def create_space_user(space:, user:, role:, tombstoned_at: nil, email: nil)
+    ::SpaceUser.create!(space: space, user: user, role: role, tombstoned_at: tombstoned_at, email: email)
   end
 
   def valid_user_attributes(attrs={})
