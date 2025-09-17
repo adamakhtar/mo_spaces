@@ -1,5 +1,10 @@
 # Configure Rails Environment
 ENV["RAILS_ENV"] = "test"
+require "debug"
+
+class ActiveSupport::TestCase
+  parallelize(workers: 1)
+end
 
 module TestPaths
   def self.project_root_path
@@ -17,7 +22,9 @@ SuiteCleaner.prepare(TestPaths.project_root_path) # must come before loading the
 require_relative "../test/dummy/config/environment"
 ActiveRecord::Migrator.migrations_paths = [ File.expand_path("../test/dummy/db/migrate", __dir__) ]
 require "rails/test_help"
-require "debug"
+
+# Disable parallel testing for now. There seems to be a cross process interfernce with generating
+# and cleaning up files.
 
 # Cleanup after all tests complete
 Minitest.after_run do
