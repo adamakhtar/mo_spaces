@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-
-# Run tests from both the engine and also the tests generated into the dummy app (See Readme)
-exec rails test test/**/*_test.rb test/dummy/test/**/*_test.rb

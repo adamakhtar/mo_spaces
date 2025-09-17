@@ -38,11 +38,13 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_15_182761) do
     t.string "email"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["email", "space_id"], name: "unique_email_per_space", unique: true, where: "(email IS NOT NULL)"
     t.index ["space_id"], name: "index_space_users_on_space_id"
+    t.index ["space_id"], name: "unique_owner_per_space", unique: true, where: "(role = 0)"
     t.index ["user_id", "space_id"], name: "index_space_users_on_user_and_space", unique: true
     t.index ["user_id"], name: "index_space_users_on_user_id"
-    t.check_constraint "tombstoned_at IS NULL OR tombstoned_at IS NOT NULL AND email IS NOT NULL", name: "email_required_when_tombstoned"
-    t.check_constraint "tombstoned_at IS NULL OR tombstoned_at IS NOT NULL AND role <> 0", name: "tombstoned_cannot_be_owner"
+    t.check_constraint "role <> 100 OR role = 100 AND email IS NOT NULL", name: "tombstoned_requires_email"
+    t.check_constraint "role <> 100 OR role = 100 AND tombstoned_at IS NOT NULL", name: "tombstoned_requires_timestamp"
   end
 
   create_table "spaces", force: :cascade do |t|

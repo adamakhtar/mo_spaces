@@ -16,22 +16,14 @@ module TestPaths
   end
 end
 
-require_relative "helpers/suite_cleaner"
-SuiteCleaner.prepare(TestPaths.project_root_path) # must come before loading the dummmy app
-
 require_relative "../test/dummy/config/environment"
 ActiveRecord::Migrator.migrations_paths = [ File.expand_path("../test/dummy/db/migrate", __dir__) ]
 require "rails/test_help"
 require_relative "helpers/authentication_helpers"
-
-# Disable parallel testing for now. There seems to be a cross process interfernce with generating
-# and cleaning up files.
-
+require_relative "helpers/factories"
 ActionDispatch::IntegrationTest.include AuthenticationHelpers::IntegrationTests
-# Cleanup after all tests complete
-Minitest.after_run do
-  SuiteCleaner.cleanup(TestPaths.project_root_path)
-end
+include Factories
+
 
 # Load fixtures from the engine
 if ActiveSupport::TestCase.respond_to?(:fixture_paths=)

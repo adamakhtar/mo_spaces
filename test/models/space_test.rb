@@ -1,6 +1,4 @@
 require "test_helper"
-require Rails.root.join("test/helpers/factories")
-include Factories
 
 class SpaceTest < ActiveSupport::TestCase
   #########################################################
@@ -77,7 +75,7 @@ class SpaceTest < ActiveSupport::TestCase
   test "#add_user raises error when attempting to add a user who is already tombstoned in the space" do
     space = create_space
     user = create_user
-    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned)
+    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned, tombstoned_at: Time.current)
 
     assert_no_difference "SpaceUser.count" do
       assert_raises Space::UserAlreadyTombstonedError do
@@ -133,7 +131,7 @@ class SpaceTest < ActiveSupport::TestCase
   test "#change_role raises error when attempting to change the role of a tombstoned user" do
     space = create_space
     user = create_user
-    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned)
+    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned, tombstoned_at: Time.current)
 
     assert_no_changes -> { space_user.role } do
       assert_raises Space::UserAlreadyTombstonedError do
@@ -199,7 +197,7 @@ class SpaceTest < ActiveSupport::TestCase
     owner_user = create_user
     owner_space_user = create_space_user(space: space, user: owner_user, role: :owner)
     tombstoned_user = create_user(email: "test2@test.com")
-    tombstoned_space_user = create_space_user(space: space, user: nil, email: tombstoned_user.email, role: :tombstoned)
+    tombstoned_space_user = create_space_user(space: space, user: nil, email: tombstoned_user.email, role: :tombstoned, tombstoned_at: Time.current)
 
     assert_no_changes -> { [tombstoned_space_user.role, owner_space_user.role] } do
       assert_raises Space::UserAlreadyTombstonedError do
@@ -247,7 +245,7 @@ class SpaceTest < ActiveSupport::TestCase
   test "#tombstone_user raises error when attempting to tombstone a user who is already tombstoned" do
     space = create_space
     user = create_user
-    space_user = create_space_user(space: space, user: nil, role: :tombstoned, email: "test@test.com", tombstoned_at: Time.now)
+    space_user = create_space_user(space: space, email: "test@test.com", user: nil, role: :tombstoned, tombstoned_at: Time.now)
 
     assert_no_changes -> { space_user.attributes } do
       assert_raises Space::UserAlreadyTombstonedError do
@@ -278,7 +276,7 @@ class SpaceTest < ActiveSupport::TestCase
   test "#ressurect_user is success when given a user who is tombstoned" do
     space = create_space
     user = create_user
-    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned)
+    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned, tombstoned_at: Time.current)
 
     assert_changes -> { space_user.reload.role }, from: "tombstoned", to: "standard" do
       result = space.ressurect_user(user: user, role: :standard)
@@ -311,7 +309,7 @@ class SpaceTest < ActiveSupport::TestCase
   test "#ressurect_user fails when attempting to assign a role of owner" do
     space = create_space
     user = create_user
-    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned)
+    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned, tombstoned_at: Time.current)
 
     result = nil
     assert_no_changes -> { space_user.reload.role } do
@@ -327,7 +325,7 @@ class SpaceTest < ActiveSupport::TestCase
   test "#ressurect_user fails when attempting to assign a role of tombstoned" do
     space = create_space
     user = create_user
-    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned)
+    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned, tombstoned_at: Time.current)
 
     result = nil
     assert_no_changes -> { space_user.reload.role } do
