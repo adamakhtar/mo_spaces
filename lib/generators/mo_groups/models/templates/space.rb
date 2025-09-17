@@ -9,6 +9,10 @@ class Space < ApplicationRecord
 
   has_many :users, through: :space_users
 
+  def self.all_for_user(user:)
+    user.spaces
+  end
+
   def self.create_with_owner(user:)
     space = nil
     space_user = nil

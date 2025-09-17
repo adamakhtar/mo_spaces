@@ -22,10 +22,12 @@ SuiteCleaner.prepare(TestPaths.project_root_path) # must come before loading the
 require_relative "../test/dummy/config/environment"
 ActiveRecord::Migrator.migrations_paths = [ File.expand_path("../test/dummy/db/migrate", __dir__) ]
 require "rails/test_help"
+require_relative "helpers/authentication_helpers"
 
 # Disable parallel testing for now. There seems to be a cross process interfernce with generating
 # and cleaning up files.
 
+ActionDispatch::IntegrationTest.include AuthenticationHelpers::IntegrationTests
 # Cleanup after all tests complete
 Minitest.after_run do
   SuiteCleaner.cleanup(TestPaths.project_root_path)
