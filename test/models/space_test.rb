@@ -7,7 +7,7 @@ class SpaceTest < ActiveSupport::TestCase
 
   test ".create_with_owner is successful with valid user" do
     user = User.create(email: "test@test.com")
-    result = Space.create_with_owner(user: user)
+    result = Space.create_with_owner(user: user, attributes: valid_space_attributes)
 
     assert result[:success]
 
@@ -22,9 +22,10 @@ class SpaceTest < ActiveSupport::TestCase
   end
 
   test ".create_with_owner is unsuccessful with invalid user" do
+    user = User.create(email: "test@test.com")
     result = nil
     assert_no_difference "Space.count", "SpaceUser.count" do
-      result = ::Space.create_with_owner(user: nil)
+      result = ::Space.create_with_owner(user:, attributes: valid_space_attributes(name: nil))
     end
     refute result[:success]
   end

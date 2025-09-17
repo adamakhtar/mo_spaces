@@ -3,12 +3,22 @@ require "test_helper"
 class SpacesControllerTest < ActionDispatch::IntegrationTest
   test "authenticated GET spaces/index is successful and displays the correct spaces" do
     user = create_user
-    space = create_space
-    create_space_user(space: space, user: user, role: :owner)
+    other_user = create_user(email: "other@test.com")
+
+    space_ok =create_space(name: "Space OK")
+    space_tombstoned = create_space(name: "Space Tombstoned")
+    space_other = create_space(name: "Space Other")
+
+    create_space_user(space: space_ok, user: user, role: :owner)
+    create_space_user(space: space_tombstoned, user: nil, email: user.email, role: :tombstoned, tombstoned_at: Time.current)
+    create_space_user(space: space_other, user: other_user, role: :standard)
 
     sign_in(user)
 
     get spaces_url
     assert_response :success
+    assert_match "Space OK", response.body
+    refute_match "Space Tombstoned", response.body
+    refute_match "Space Other", response.body
   end
 end

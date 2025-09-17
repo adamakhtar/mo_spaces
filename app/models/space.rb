@@ -9,16 +9,18 @@ class Space < ApplicationRecord
 
   has_many :users, through: :space_users
 
+  validates :name, presence: true, length: { maximum: 60 }
+
   def self.all_for_user(user:)
     user.spaces
   end
 
-  def self.create_with_owner(user:)
+  def self.create_with_owner(user:, attributes: {})
     space = nil
     space_user = nil
 
     transaction do
-      space = self.new
+      space = self.new(attributes)
       space.save!
       space_user = space.space_users.new(user: user, role: :owner)
       space_user.save!
