@@ -3,7 +3,7 @@ require "rails/generators/active_record"
 
 module MoGroups
   module Generators
-    class TestsGenerator < Rails::Generators::Base
+    class TestUnitGenerator < Rails::Generators::Base
       source_root File.expand_path("../../../../test", __dir__)
 
       def generate_tests

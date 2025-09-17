@@ -7,7 +7,7 @@ module MoGroups
       source_root File.expand_path("../../../../app", __dir__)
 
       def generate_controllers
-        directory "controllers", "app/controllers")
+        directory "controllers", "app/controllers"
       end
 
       def add_routes

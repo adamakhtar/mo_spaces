@@ -9,7 +9,8 @@ module MoGroups
         run "rails g mo_groups:models"
         run "rails g mo_groups:controllers"
         run "rails g mo_groups:views"
-        run "rails g mo_groups:tests"
+        run "rails g mo_groups:test_unit"
+        run "rails g mo_groups:initializer"
       end
     end
   end
