@@ -21,4 +21,9 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
     refute_match "Space Tombstoned", response.body
     refute_match "Space Other", response.body
   end
+
+  test "unauthenticated GET spaces/index redirects to configured path" do
+    get spaces_url
+    assert_redirected_to MoGroups.config.redirect_unauthenticated_user_to_path
+  end
 end
