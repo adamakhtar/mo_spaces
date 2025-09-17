@@ -1,38 +1,64 @@
 module SuiteCleaner
   # Prepare the suite for testing by running the gem's generator to generate the models into the
   # dummy app. This must occur before the dummy app is loaded otherwise they models will not get
-  # loaded by the dummy app.
+  # loaded by the dummy app
+
   def self.prepare(project_root_path)
-    delete_generated_files(project_root_path)
+    clean_dummy_project(project_root_path)
     run_generator(project_root_path)
   end
 
   # Cleanup the suite by deleting the model files.
   def self.cleanup(project_root_path)
-    delete_generated_files(project_root_path)
+    clean_dummy_project(project_root_path)
   end
 
-  def self.delete_generated_files(project_root_path)
-    # Get all changed files in test/dummy (relative to test/dummy)
-    all_changed_files = `git status --porcelain`.lines.map(&:strip)
-    # Important! Filter for changed files in test/dummy. Don't delete uncommited code in root project
-    changed_file_entries_in_dummy = all_changed_files.filter_map do |line|
-      # line contains git status and filepath -> "M test/dummy/config/routes.rb"
-      filepath = line.split(" ")[1]
-      next unless filepath&.start_with?("test/dummy/")
-      line # Keep the whole line with status code
-    end
+  def self.clean_dummy_project(project_root_path)
+    delete_files_in_directory(
+      root_path: project_root_path,
+      directory: "test/dummy/app/controllers",
+      ignore_files: %w[
+        test/dummy/app/controllers/application_controller.rb
+        test/dummy/app/controllers/sessions_controller.rb
+      ]
+    )
 
-    # git reset all files in changed_file_entries_in_dummy
-    changed_file_entries_in_dummy.each do |line|
-      status_code, file = line.split(" ") # "AM lib/some_file.rb"
-      next if File.directory?(File.join(project_root_path, file))
+    delete_files_in_directory(
+      root_path: project_root_path,
+      directory: "test/dummy/app/views",
+      ignore_files: %w[
+        test/dummy/app/views/layouts/*
+        test/dummy/app/views/pwa/*
+      ]
+    )
 
-      if status_code == "??" # Untracked file
-        File.delete(File.join(project_root_path, file))
-      else # Modified, added, or deleted tracked file
-        system("git restore #{file}")
-      end
+    delete_files_in_directory(
+      root_path: project_root_path,
+      directory: "test/dummy/app/models",
+      ignore_files: %w[
+        test/dummy/app/models/application_record.rb
+      ]
+    )
+
+    delete_files_in_directory(
+      root_path: project_root_path,
+      directory: "test/dummy/test/",
+      ignore_files: []
+    )
+
+    # git restore existing files that were amended by the generator
+    `git restore test/dummy/config/routes.rb`
+  end
+
+  def self.delete_files_in_directory(root_path:, directory:, ignore_files:)
+    absolute_directory_glob = Pathname.new(root_path).join(directory, "**", "*")
+    absolute_ignore_file_paths = ignore_files.map { Pathname.new(root_path).join(_1) }
+
+    Dir.glob(absolute_directory_glob).each do |absolute_file_path|
+      next if File.directory?(absolute_file_path)
+      next if absolute_ignore_file_paths.any? { File.fnmatch(_1.to_s, absolute_file_path.to_s) }
+
+      File.delete(absolute_file_path)
     end
   end
 
