@@ -2,11 +2,14 @@
 
 This gem provides functionality to allow a user to join multiple spaces (a generic name to represent a Company, Orgnisation, Account etc). It provides a generator to generate all the necessary models, controller, views and tests into your own project. This is preferential, as it is highly likely you will want to customize the logic and its easier and more transparent to do so with actual generated code rather than overriding methods. The downside is when updating this gem you will have to regenerate and use git to work out what code you want to merge in.
 
+## Dependencies
+
+This gem assumes Devise and Pundit are already installed in your app and you have a User model.
+
 ## What's generated
 
 The generator provides the following models:
 
-User - the main user of your app
 Space - represents a company, organisation etc
 SpaceUser - a joins model that allows users to belong to many spaces and vice versa.
 SpaceInvitation - a model to track an invitation to non users
