@@ -175,6 +175,8 @@ GEM
       stringio
     puma (7.0.3)
       nio4r (~> 2.0)
+    pundit (2.5.1)
+      activesupport (>= 3.0.0)
     racc (1.8.1)
     rack (3.2.1)
     rack-session (2.1.1)
@@ -291,6 +293,7 @@ DEPENDENCIES
   pg
   propshaft
   puma
+  pundit
   rubocop-rails-omakase
 
 BUNDLED WITH
