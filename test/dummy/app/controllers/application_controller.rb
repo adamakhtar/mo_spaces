@@ -4,17 +4,11 @@ class ApplicationController < ActionController::Base
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
 
+  before_action :set_current
+
   private
 
-  # Simple authentication to simulate Devise.
-  # In a real application you would use Devise or similar
-  def authenticate_user!
-    if session[:user_id].blank?
-      redirect_to MoGroups.config.redirect_unauthenticated_user_to_path
-    else
-      user = User.find(session[:user_id])
-      raise "Can't find signed in user - something is very wrong" if user.blank?
-      Current.user = user
-    end
+  def set_current
+    Current.user = current_user
   end
 end

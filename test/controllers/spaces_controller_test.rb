@@ -1,6 +1,14 @@
 require "test_helper"
 
 class SpacesControllerTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
+  def setup
+    # Temporaryy fix for known issue with devise
+    # https://github.com/heartcombo/devise/issues/5794
+    Rails.application.reload_routes_unless_loaded
+  end
+
   test "authenticated GET spaces/index is successful and displays the correct spaces" do
     user = create_user
     other_user = create_user(email: "other@test.com")
@@ -24,6 +32,6 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
 
   test "unauthenticated GET spaces/index redirects to configured path" do
     get spaces_url
-    assert_redirected_to MoGroups.config.redirect_unauthenticated_user_to_path
+    assert_redirected_to new_user_session_path
   end
 end

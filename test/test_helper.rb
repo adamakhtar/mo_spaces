@@ -19,9 +19,7 @@ end
 require_relative "../test/dummy/config/environment"
 ActiveRecord::Migrator.migrations_paths = [ File.expand_path("../test/dummy/db/migrate", __dir__) ]
 require "rails/test_help"
-require_relative "helpers/authentication_helpers"
 require_relative "helpers/factories"
-ActionDispatch::IntegrationTest.include AuthenticationHelpers::IntegrationTests
 include Factories
 
 

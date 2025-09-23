@@ -19,7 +19,8 @@ module Factories
 
   def valid_user_attributes(attrs={})
     {
-      email: "test@test.com"
+      email: "test@test.com",
+      password: "password"
     }.merge(attrs)
   end
 end

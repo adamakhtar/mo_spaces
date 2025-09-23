@@ -6,7 +6,8 @@ class SpaceTest < ActiveSupport::TestCase
   #########################################################
 
   test ".create_with_owner is successful with valid user" do
-    user = User.create(email: "test@test.com")
+    user = create_user(email: "test@test.com")
+
     result = Space.create_with_owner(user: user, attributes: valid_space_attributes)
 
     assert result[:success]
