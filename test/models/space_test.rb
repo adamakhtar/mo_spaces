@@ -22,13 +22,21 @@ class SpaceTest < ActiveSupport::TestCase
     assert_equal result[:space], result[:space_user].space
   end
 
-  test ".create_with_owner is unsuccessful with invalid user" do
+  test ".create_with_owner is unsuccessful with invalid space params" do
     user = User.create(email: "test@test.com")
     result = nil
     assert_no_difference "Space.count", "SpaceUser.count" do
       result = ::Space.create_with_owner(user:, attributes: valid_space_attributes(name: nil))
     end
     refute result[:success]
+  end
+
+  test ".create_with_owner raises error with invalid user" do
+    assert_no_difference "Space.count", "SpaceUser.count" do
+      assert_raises ActiveRecord::RecordInvalid do
+        result = ::Space.create_with_owner(user: nil, attributes: valid_space_attributes)
+      end
+    end
   end
 
   #########################################################

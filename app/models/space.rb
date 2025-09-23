@@ -29,7 +29,11 @@ class Space < ApplicationRecord
     return {success: true, space: space, space_user: space_user}
 
   rescue ActiveRecord::RecordInvalid => e
-    return {success: false, space: space, space_user: space_user, error: :invalid_record, invalid_record: e.record}
+    if e.record.is_a?(Space)
+      return {success: false, space: space, error: :invalid_record, invalid_record: e.record}
+    end
+
+    raise e # exceptional if space_user
   end
 
   def add_user(user:, role: :standard)
