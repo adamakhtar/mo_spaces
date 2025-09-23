@@ -2,6 +2,27 @@ require "test_helper"
 
 class SpaceTest < ActiveSupport::TestCase
   #########################################################
+  # all_for_user
+  #########################################################
+
+  test ".all_for_user returns spaces a user belongs to and is alive in" do
+    user = create_user(email: "test@test.com")
+    alive_space_a = create_space(name: "Space A")
+    alive_space_b = create_space(name: "Space B")
+    tombstoned_space_c = create_space(name: "Space C")
+    create_space_user(user:, space: alive_space_a, role: :owner)
+    create_space_user(user:, space: alive_space_b, role: :standard)
+    create_space_user(user:, space: tombstoned_space_c, email: user.email, role: :tombstoned, tombstoned_at: Time.current)
+    other_user = create_user(email: "other@test.com")
+    other_space = create_space(name: "Space Other")
+    create_space_user(user: other_user, space: other_space, role: :standard)
+
+    results = Space.all_for_user(user:)
+
+    assert_equal [alive_space_a, alive_space_b].sort, results.sort
+  end
+
+  #########################################################
   # create_with_owner
   #########################################################
 
@@ -85,7 +106,7 @@ class SpaceTest < ActiveSupport::TestCase
   test "#add_user raises error when attempting to add a user who is already tombstoned in the space" do
     space = create_space
     user = create_user
-    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned, tombstoned_at: Time.current)
+    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned, role: :tombstoned, tombstoned_at: Time.current)
 
     assert_no_difference "SpaceUser.count" do
       assert_raises Space::UserAlreadyTombstonedError do

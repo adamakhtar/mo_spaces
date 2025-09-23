@@ -12,7 +12,7 @@ class Space < ApplicationRecord
   validates :name, presence: true, length: { minimum: 3, maximum: 60 }
 
   def self.all_for_user(user:)
-    user.spaces
+    Space.joins(:space_users).merge(user.space_users.alive)
   end
 
   def self.create_with_owner(user:, attributes: {})

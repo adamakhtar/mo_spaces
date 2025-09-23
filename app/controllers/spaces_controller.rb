@@ -3,6 +3,12 @@ class SpacesController < ApplicationController
 
   def index
     @spaces = Space.all_for_user(user: Current.user)
+
+    if @spaces.any?
+      render :index
+    else
+      redirect_to new_space_path
+    end
   end
 
   def new

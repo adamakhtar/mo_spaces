@@ -30,6 +30,16 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
     refute_match "Space Other", response.body
   end
 
+  test "GET spaces/index redirects to spaces/new when no spaces exist" do
+    user = create_user
+
+    sign_in(user)
+
+    get spaces_url
+
+    assert_redirected_to new_space_path
+  end
+
   test "GET spaces/new is successful" do
     user = create_user
 
@@ -61,16 +71,6 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "There was a problem creating your space", response.body
   end
-
-  # test "GET spaces/index redirects to spaces/new when no spaces exist" do
-  #   user = create_user
-
-  #   sign_in(user)
-
-  #   get spaces_url
-
-  #   assert_redirected
-  # end
 
   test "unauthenticated GET spaces/index redirects to configured path" do
     get spaces_url
