@@ -9,11 +9,11 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
     Rails.application.reload_routes_unless_loaded
   end
 
-  test "authenticated GET spaces/index is successful and displays the correct spaces" do
+  test "GET spaces/index is successful and displays the correct spaces" do
     user = create_user
     other_user = create_user(email: "other@test.com")
 
-    space_ok =create_space(name: "Space OK")
+    space_ok = create_space(name: "Space OK")
     space_tombstoned = create_space(name: "Space Tombstoned")
     space_other = create_space(name: "Space Other")
 
@@ -30,8 +30,24 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
     refute_match "Space Other", response.body
   end
 
+  test "GET spaces/new is successful" do
+    user = create_user
+
+    sign_in(user)
+
+    get new_space_path
+
+    assert_response :success
+    assert_match "Create a new space", response.body
+  end
+
   test "unauthenticated GET spaces/index redirects to configured path" do
     get spaces_url
+    assert_redirected_to new_user_session_path
+  end
+
+  test "unauthenticated GET spaces/new redirects to configured path" do
+    get new_space_url
     assert_redirected_to new_user_session_path
   end
 end

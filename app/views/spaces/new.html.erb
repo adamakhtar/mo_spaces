@@ -1,0 +1,12 @@
+<h1>Create a new space</h1>
+
+<%= form_with model: @space do |f| %>
+  <div>
+    <%= f.label :name %>
+    <%= f.text_field :name %>
+  </div>
+
+  <div>
+    <%= f.submit "Save" %>
+  </div>
+<% end %>

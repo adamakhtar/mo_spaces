@@ -8,15 +8,17 @@ module MoGroups
 
       def modify_application_controller
         inject_into_class "app/controllers/application_controller.rb", "ApplicationController" do
-          <<-RUBY
-  before_action :set_current
+          code = <<-RUBY
+            before_action :set_current
 
-  private
+            private
 
-  def set_current
-    Current.user = current_user
-  end
+            def set_current
+              Current.user = current_user
+            end
           RUBY
+
+          indent_each_line(code, tabs: 1)
         end
       end
 
@@ -25,7 +27,15 @@ module MoGroups
       end
 
       def add_routes
-        route "resources :spaces, only: [:index]"
+        route "resources :spaces, only: [:index, :new]"
+      end
+
+      private
+
+      def indent_each_line(str, tabs:)
+        indetation = "\t" * tabs
+        lines = str.split("\n")
+        lines.map { |line| "#{indetation}#{line}" }.join("\n")
       end
     end
   end
