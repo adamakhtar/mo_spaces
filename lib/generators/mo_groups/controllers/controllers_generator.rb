@@ -27,7 +27,7 @@ module MoGroups
       end
 
       def add_routes
-        route "resources :spaces, only: [:index, :new]"
+        route "resources :spaces, only: [:index, :new, :create]"
       end
 
       private

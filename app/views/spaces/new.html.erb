@@ -1,5 +1,11 @@
 <h1>Create a new space</h1>
 
+<% if @space.errors.any? %>
+  <div>
+    <p>There was a problem creating your space. Try again.</p>
+  </div>
+<% end %>
+
 <%= form_with model: @space do |f| %>
   <div>
     <%= f.label :name %>

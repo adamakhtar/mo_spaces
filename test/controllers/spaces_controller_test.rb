@@ -41,6 +41,37 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
     assert_match "Create a new space", response.body
   end
 
+  test "POST spaces/ is successful and redirects with valid params" do
+    user = create_user
+
+    sign_in(user)
+
+    post spaces_path, params: {space: {name: "Space 1"}}
+
+    assert_redirected_to "/dashboard"
+  end
+
+  test "POST spaces/ renders new with invalid params" do
+    user = create_user
+
+    sign_in(user)
+
+    post spaces_path, params: {space: {name: ""}}
+
+    assert_response :success
+    assert_match "There was a problem creating your space", response.body
+  end
+
+  # test "GET spaces/index redirects to spaces/new when no spaces exist" do
+  #   user = create_user
+
+  #   sign_in(user)
+
+  #   get spaces_url
+
+  #   assert_redirected
+  # end
+
   test "unauthenticated GET spaces/index redirects to configured path" do
     get spaces_url
     assert_redirected_to new_user_session_path
@@ -48,6 +79,11 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
 
   test "unauthenticated GET spaces/new redirects to configured path" do
     get new_space_url
+    assert_redirected_to new_user_session_path
+  end
+
+  test "unauthenticated POST spaces/ redirects to configured path" do
+    post spaces_url
     assert_redirected_to new_user_session_path
   end
 end

@@ -9,7 +9,7 @@ class Space < ApplicationRecord
 
   has_many :users, through: :space_users
 
-  validates :name, presence: true, length: { maximum: 60 }
+  validates :name, presence: true, length: { minimum: 3, maximum: 60 }
 
   def self.all_for_user(user:)
     user.spaces
