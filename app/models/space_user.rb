@@ -1,15 +1,31 @@
 class SpaceUser < ApplicationRecord
+  OWNER_ROLE = :owner
+  ADMIN_ROLE = :admin
+  STANDARD_ROLE = :standard
+  TOMBSTONED_ROLE = :tombstoned
+  ALIVE_ROLES = [OWNER_ROLE, ADMIN_ROLE, STANDARD_ROLE].freeze
+  DEAD_ROLES = [TOMBSTONED_ROLE].freeze
+
   TOMBSTONE_ATTRIBUTES = [:email]
 
   belongs_to :user, optional: true
   belongs_to :space
 
-  scope :alive, -> { where.not(role: :tombstoned) }
+  scope :having_any_roles, ->(roles){ where(role: roles) }
+  scope :alive, -> { having_any_roles(ALIVE_ROLES) }
 
-  enum :role, {owner: 0, admin: 1, standard: 2, tombstoned: 100}, suffix: true
+  enum :role, {OWNER_ROLE => 0, ADMIN_ROLE => 1, STANDARD_ROLE => 2, TOMBSTONED_ROLE => 100}, suffix: true
 
   validates :user_id, presence: true, unless: :tombstoned_role?
   validates :space_id, presence: true
+
+  #========================================================
+  # 🔎 Queries
+  #========================================================
+
+  #########################################################
+  # 🪄 Commands
+  #########################################################
 
   def prepare_for_tombstone
     TOMBSTONE_ATTRIBUTES.each do |attribute|

@@ -1,3 +1,13 @@
+<div>
 <% @spaces.each do |space| %>
-  <%= link_to space.name, MoGroups.config.access_space_path %>
+  <div>
+    <%= link_to space.name, MoGroups.config.access_space_path %>
+  </div>
 <% end %>
+</div>
+
+<div>
+  <% if @can_own_more_spaces %>
+    <%= link_to "Create a new space", new_space_path %>
+  <% end %>
+</div>

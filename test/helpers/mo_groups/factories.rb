@@ -1,4 +1,4 @@
-module Factories
+module MoGroups::Factories
   def create_space(attrs={})
     ::Space.create!(valid_space_attributes(attrs))
   end

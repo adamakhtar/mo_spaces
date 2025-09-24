@@ -1,6 +1,9 @@
 require "test_helper"
 
 class SpaceTest < ActiveSupport::TestCase
+  include MoGroups::Factories
+  include MoGroups::ConfigTestHelpers
+
   #########################################################
   # all_for_user
   #########################################################
@@ -20,6 +23,34 @@ class SpaceTest < ActiveSupport::TestCase
     results = Space.all_for_user(user:)
 
     assert_equal [alive_space_a, alive_space_b].sort, results.sort
+  end
+
+  #########################################################
+  # ownership_limit_reached_for_user?
+  #########################################################
+
+  test ".ownership_limit_reached_for_user? returns true when user owns more spaces than config allows" do
+    with_stubbed_config(space_ownership_limit_per_user: 1) do
+      user = create_user(email: "test@test.com")
+      space_a = create_space(name: "Space A")
+      space_b = create_space(name: "Space B")
+      space_c = create_space(name: "Space C")
+      create_space_user(user:, space: space_a, role: :owner)
+      create_space_user(user:, space: space_b, role: :standard)
+      create_space_user(user:, space: space_c, email: user.email, role: :tombstoned, tombstoned_at: Time.current)
+
+      assert Space.ownership_limit_reached_for_user?(user:)
+    end
+  end
+
+  test ".ownership_limit_reached_for_user? returns false when user owns less spaces than config allows" do
+    with_stubbed_config(space_ownership_limit_per_user: 2) do
+      user = create_user(email: "test@test.com")
+      space_a = create_space(name: "Space A")
+      create_space_user(user:, space: space_a, role: :owner)
+
+      refute Space.ownership_limit_reached_for_user?(user:)
+    end
   end
 
   #########################################################

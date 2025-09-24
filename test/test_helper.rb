@@ -19,9 +19,8 @@ end
 require_relative "../test/dummy/config/environment"
 ActiveRecord::Migrator.migrations_paths = [ File.expand_path("../test/dummy/db/migrate", __dir__) ]
 require "rails/test_help"
-require_relative "helpers/factories"
-include Factories
-
+require_relative "helpers/mo_groups/factories"
+require_relative "helpers/mo_groups/config_test_helpers"
 
 # Load fixtures from the engine
 if ActiveSupport::TestCase.respond_to?(:fixture_paths=)

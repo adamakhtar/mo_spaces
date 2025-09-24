@@ -3,6 +3,9 @@ require "test_helper"
 class SpacesControllerTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
+  include MoGroups::Factories
+  include MoGroups::ConfigTestHelpers
+
   def setup
     # Temporaryy fix for known issue with devise
     # https://github.com/heartcombo/devise/issues/5794
@@ -51,6 +54,17 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
     assert_match "Create a new space", response.body
   end
 
+  test "GET spaces/new redirects to /spaces when user exceeds allowed space onwership limit" do
+    user = create_user
+
+    sign_in(user)
+
+    with_stubbed_config(space_ownership_limit_per_user: 0) do
+      get new_space_path
+      assert_redirected_to spaces_path
+    end
+  end
+
   test "POST spaces/ is successful and redirects with valid params" do
     user = create_user
 
@@ -71,6 +85,19 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "There was a problem creating your space", response.body
   end
+
+  test "POST spaces/ redirects to /spaces when user exceeds allowed space ownership limit" do
+    user = create_user
+
+    sign_in(user)
+
+    with_stubbed_config(space_ownership_limit_per_user: 0) do
+      post spaces_path, params: {space: {name: "Space 1"}}
+
+      assert_redirected_to spaces_path
+    end
+  end
+
 
   test "unauthenticated GET spaces/index redirects to configured path" do
     get spaces_url

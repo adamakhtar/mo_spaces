@@ -7,7 +7,14 @@ module MoGroups
       source_root File.expand_path("../../../../test", __dir__)
 
       def generate_tests
-        copy_file "helpers/factories.rb", "test/helpers/factories.rb"
+        directory "helpers/mo_groups", "test/helpers/mo_groups"
+        # modify to require test helper files
+        append_to_file("test/test_helper.rb") do
+          <<~RUBY
+            require_relative "helpers/mo_groups/factories.rb"
+            require_relative "helpers/mo_groups/config_test_helpers.rb
+          RUBY
+        end
 
         directory "models", "test/models"
         directory "controllers", "test/controllers"

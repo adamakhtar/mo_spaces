@@ -11,9 +11,29 @@ class Space < ApplicationRecord
 
   validates :name, presence: true, length: { minimum: 3, maximum: 60 }
 
-  def self.all_for_user(user:)
-    Space.joins(:space_users).merge(user.space_users.alive)
+  #========================================================
+  # 🔎 Queries
+  #========================================================
+
+  def self.all_for_user(user:, having_any_roles: SpaceUser::ALIVE_ROLES)
+    Space.joins(:space_users).merge(user.space_users.having_any_roles(having_any_roles))
   end
+
+  def self.ownership_limit_reached_for_user?(user:)
+    total_spaces_for(user:, having_any_roles: SpaceUser::OWNER_ROLE) >= MoGroups.config.space_ownership_limit_per_user
+  end
+
+  private
+
+  def self.total_spaces_for(user:, having_any_roles: SpaceUser::ALIVE_ROLES)
+    all_for_user(user:, having_any_roles:).count()
+  end
+
+  public
+
+  #########################################################
+  # 🪄 Commands
+  #########################################################
 
   def self.create_with_owner(user:, attributes: {})
     space = nil

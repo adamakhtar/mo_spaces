@@ -9,6 +9,8 @@ module MoGroups
 
   def self.configure(&block)
     block.call(config)
+    config.validate!
+    config.freeze
   end
 
   # acccess configuration object
