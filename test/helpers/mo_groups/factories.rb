@@ -12,8 +12,10 @@ module MoGroups::Factories
   end
 
   def valid_space_attributes(attrs={})
+    subdomain = attrs.delete(:subdomain) || generate_space_subdomain
     {
-      name: "Space 1"
+      name: "Space Inc",
+      subdomain:
     }.merge(attrs)
   end
 
@@ -22,5 +24,15 @@ module MoGroups::Factories
       email: "test@test.com",
       password: "password"
     }.merge(attrs)
+  end
+
+  private
+
+  def generate_space_subdomain
+    @unique_space_subdomain_id ||= 1
+    subdomain = "Space #{@unique_space_subdomain_id.to_s}"
+    @unique_space_subdomain_id += 1
+
+    subdomain
   end
 end

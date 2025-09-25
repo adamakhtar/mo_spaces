@@ -5,6 +5,30 @@ class SpaceTest < ActiveSupport::TestCase
   include MoGroups::ConfigTestHelpers
 
   #########################################################
+  # Validations
+  #########################################################
+
+  test "valdates subdomain is between 3 and 16 characters" do
+    # valid lengths
+    space = Space.new(valid_space_attributes(subdomain: "a" * 3))
+    assert space.valid?
+    space = Space.new(valid_space_attributes(subdomain: "a" * 16))
+    assert space.valid?
+
+    # invalid lengths
+    space = Space.new(valid_space_attributes(subdomain: "a" * 2))
+    refute space.valid?
+    space = Space.new(valid_space_attributes(subdomain: "a" * 17))
+    refute space.valid?
+  end
+
+  test "validates subdomain is unique" do
+    space = create_space
+    space = Space.new(valid_space_attributes(subdomain: space.subdomain))
+    refute space.valid?
+  end
+
+  #########################################################
   # all_for_user
   #########################################################
 

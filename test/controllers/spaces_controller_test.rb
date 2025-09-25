@@ -70,7 +70,7 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
 
     sign_in(user)
 
-    post spaces_path, params: {space: {name: "Space 1"}}
+    post spaces_path, params: {space: {name: "Space 1", subdomain: "space1"}}
 
     assert_redirected_to "/dashboard"
   end

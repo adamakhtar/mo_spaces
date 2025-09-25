@@ -10,6 +10,7 @@ class Space < ApplicationRecord
   has_many :users, through: :space_users
 
   validates :name, presence: true, length: { minimum: 3, maximum: 60 }
+  validates :subdomain, presence: true, uniqueness: true, length: { minimum: 3, maximum: 16 }
 
   #========================================================
   # 🔎 Queries
