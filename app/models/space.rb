@@ -17,11 +17,15 @@ class Space < ApplicationRecord
   #========================================================
 
   def self.all_for_user(user:, having_any_roles: SpaceUser::ALIVE_ROLES)
-    Space.joins(:space_users).merge(user.space_users.having_any_roles(having_any_roles))
+    self.joins(:space_users).merge(user.space_users.having_any_roles(having_any_roles))
   end
 
   def self.ownership_limit_reached_for_user?(user:)
     total_spaces_for(user:, having_any_roles: SpaceUser::OWNER_ROLE) >= MoGroups.config.space_ownership_limit_per_user
+  end
+
+  def find_space_user_by_user!(user)
+    space_users.where(user_id: user.id).take!
   end
 
   private

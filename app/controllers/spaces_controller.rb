@@ -1,6 +1,6 @@
 class SpacesController < ApplicationController
-  before_action :authenticate_user!
-  before_action :enforce_maximum_space_ownership_limit, only: [:new, :create]
+  before_action :load_and_authenticate_user!
+  before_action :enforce_maximum_space_ownership_limit, only: [ :new, :create ]
 
   def index
     @spaces = Space.all_for_user(user: Current.user)

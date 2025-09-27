@@ -2,9 +2,36 @@
 
 This gem provides functionality to allow a user to join multiple spaces (a generic name to represent a Company, Orgnisation, Account etc). It provides a generator to generate all the necessary models, controller, views and tests into your own project. This is preferential, as it is highly likely you will want to customize the logic and its easier and more transparent to do so with actual generated code rather than overriding methods. The downside is when updating this gem you will have to regenerate and use git to work out what code you want to merge in.
 
-## Dependencies
+## Preparation
 
-This gem assumes Devise and Pundit are already installed in your app and you have a User model.
+This gem assumes Devise and Pundit are already installed in your app.
+
+Ensure you:
+
+- have setup a root_path in routes
+- setup Devise and generated a User model
+- setup up Pundit and have an ApplicationPolicy
+
+## Installation
+
+Add this line to your application's Gemfile:
+
+```ruby
+bundle install mo_groups
+```
+
+And then execute:
+
+```bash
+$ rails g mo_groups:install
+```
+
+### Update the generated initializer files
+
+- edit generated routes in 'config/routes.rb' to suit your needs.
+- edit `config/initializers/mo_groups.rb`
+- edit `config/initializers/session_store.rb` to update the cookie key and your domain's tld_length.
+  This is to allow Devise sessions to persiste across subdomains e.g. session persistes from loging in on www.yoursite.com to moving to the tenant.yoursite.com
 
 ## What's generated
 
@@ -48,34 +75,7 @@ If the user joins the app again you can reassociate them with their space_user b
 
 See `models/space.rb` for the methods.
 
-The gem supports li
-
-## Installation
-
-Add this line to your application's Gemfile:
-
-```ruby
-bundle install mo_groups
-```
-
-And then execute:
-
-```bash
-$ rails g mo_groups:install
-```
-
 ## Development / Testing
-
-Important: To run tests use either `bin/test` or `rake test`. Do not use `rails test` because ...
-
-All the models, controllers etc and majority of tests are written as generator templates as the end user will want to generte them into their own app.
-
-This means if we actually want to run these tests we first have to run the generator into a dummy rails app `test/dummy` and then execute tests both in `./test` and `./test/dummy/test`
-
-`test/helpers/suite_cleaner.rb` handles generating the code and also cleans up any generated files.
-`bin/test` and `Rakefile` are setup to ensure both sets of tests are executed.
-
-`rails test` by design only runs tests in `./test`.
 
 ## Contributing
 

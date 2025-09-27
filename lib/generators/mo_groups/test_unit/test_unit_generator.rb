@@ -12,7 +12,8 @@ module MoGroups
         append_to_file("test/test_helper.rb") do
           <<~RUBY
             require_relative "helpers/mo_groups/factories.rb"
-            require_relative "helpers/mo_groups/config_test_helpers.rb
+            require_relative "helpers/mo_groups/config_test_helpers.rb"
+            require_relative "helpers/mo_groups/integration_test_helpers.rb"
           RUBY
         end
 

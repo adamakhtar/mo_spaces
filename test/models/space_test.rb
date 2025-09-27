@@ -29,7 +29,7 @@ class SpaceTest < ActiveSupport::TestCase
   end
 
   #########################################################
-  # all_for_user
+  # .all_for_user
   #########################################################
 
   test ".all_for_user returns spaces a user belongs to and is alive in" do
@@ -46,11 +46,13 @@ class SpaceTest < ActiveSupport::TestCase
 
     results = Space.all_for_user(user:)
 
-    assert_equal [alive_space_a, alive_space_b].sort, results.sort
+    assert_equal [ alive_space_a, alive_space_b ].sort, results.sort
   end
 
+
+
   #########################################################
-  # ownership_limit_reached_for_user?
+  # .ownership_limit_reached_for_user?
   #########################################################
 
   test ".ownership_limit_reached_for_user? returns true when user owns more spaces than config allows" do
@@ -78,7 +80,7 @@ class SpaceTest < ActiveSupport::TestCase
   end
 
   #########################################################
-  # create_with_owner
+  # .create_with_owner
   #########################################################
 
   test ".create_with_owner is successful with valid user" do
@@ -116,7 +118,7 @@ class SpaceTest < ActiveSupport::TestCase
   end
 
   #########################################################
-  # add_user
+  # #add_user
   #########################################################
 
   test "#add_user is successful with valid user and role" do
@@ -171,9 +173,9 @@ class SpaceTest < ActiveSupport::TestCase
     end
   end
 
-  #########################################################
-  # change_role
-  #########################################################
+   #########################################################
+   # #change_role
+   #########################################################
 
    test "#change_role is successful with valid user and role" do
      space = create_space
@@ -228,7 +230,7 @@ class SpaceTest < ActiveSupport::TestCase
   end
 
   #########################################################
-  # change_owner
+  # #change_owner
   #########################################################
 
   test "#change_owner is successful and changes the owner to a new user and changes the old owner to admin" do
@@ -285,7 +287,7 @@ class SpaceTest < ActiveSupport::TestCase
     tombstoned_user = create_user(email: "test2@test.com")
     tombstoned_space_user = create_space_user(space: space, user: nil, email: tombstoned_user.email, role: :tombstoned, tombstoned_at: Time.current)
 
-    assert_no_changes -> { [tombstoned_space_user.role, owner_space_user.role] } do
+    assert_no_changes -> { [ tombstoned_space_user.role, owner_space_user.role ] } do
       assert_raises Space::UserAlreadyTombstonedError do
         result = space.change_owner(to: tombstoned_user)
         refute result[:success]
@@ -294,7 +296,7 @@ class SpaceTest < ActiveSupport::TestCase
   end
 
   #########################################################
-  # tombstone_user
+  # #tombstone_user
   #########################################################
 
   test "#tombstone_user is successful and orphans the space_user from its user and copies essential attributes across" do
@@ -356,7 +358,7 @@ class SpaceTest < ActiveSupport::TestCase
   end
 
   #########################################################
-  # ressurect_user
+  # #ressurect_user
   #########################################################
 
   test "#ressurect_user is success when given a user who is tombstoned" do

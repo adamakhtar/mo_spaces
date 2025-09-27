@@ -9,11 +9,10 @@ module MoGroups
       def modify_application_controller
         inject_into_class "app/controllers/application_controller.rb", "ApplicationController" do
           code = <<-RUBY
-            before_action :set_current
+            protected
 
-            private
-
-            def set_current
+            def load_and_authenticate_user!
+              authenticate_user!
               Current.user = current_user
             end
           RUBY
@@ -27,7 +26,23 @@ module MoGroups
       end
 
       def add_routes
-        route "resources :spaces, only: [:index, :new, :create]"
+        routes = <<~RUBY
+          resources :spaces, only: [:index, :new, :create]
+
+          constraints subdomain: /[a-z0-9]{3,16}/ do
+            namespace :tenant do
+              namespace :settings do
+                resource :space, only: [:edit]
+              end
+            end
+          end
+        RUBY
+
+        insert_into_file "config/routes.rb", indent_each_line(routes, tabs: 1), after: "Rails.application.routes.draw do\n"
+      end
+
+      def copy_policies
+        directory "policies", "app/policies"
       end
 
       private
@@ -35,7 +50,7 @@ module MoGroups
       def indent_each_line(str, tabs:)
         indetation = "\t" * tabs
         lines = str.split("\n")
-        lines.map { |line| "#{indetation}#{line}" }.join("\n")
+        lines.map { |line| "#{indetation}#{line}" }.join("\n") + "\n"
       end
     end
   end

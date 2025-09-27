@@ -46,4 +46,12 @@ class SpaceUser < ApplicationRecord
     self.tombstoned_at = nil
     self.role = role
   end
+
+  #########################################################
+  #  Helper methods
+  #########################################################
+
+  def alive_role?
+    ALIVE_ROLES.include?(self.role.to_sym)
+  end
 end

@@ -99,17 +99,17 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
   end
 
 
-  test "unauthenticated GET spaces/index redirects to configured path" do
+  test "unauthenticated GET spaces/index redirects to sign in path" do
     get spaces_url
     assert_redirected_to new_user_session_path
   end
 
-  test "unauthenticated GET spaces/new redirects to configured path" do
+  test "unauthenticated GET spaces/new redirects to sign in path" do
     get new_space_url
     assert_redirected_to new_user_session_path
   end
 
-  test "unauthenticated POST spaces/ redirects to configured path" do
+  test "unauthenticated POST spaces/ redirects to sign in path" do
     post spaces_url
     assert_redirected_to new_user_session_path
   end

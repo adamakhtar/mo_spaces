@@ -21,6 +21,7 @@ ActiveRecord::Migrator.migrations_paths = [ File.expand_path("../test/dummy/db/m
 require "rails/test_help"
 require_relative "helpers/mo_groups/factories"
 require_relative "helpers/mo_groups/config_test_helpers"
+require_relative "helpers/mo_groups/integration_test_helpers"
 
 # Load fixtures from the engine
 if ActiveSupport::TestCase.respond_to?(:fixture_paths=)

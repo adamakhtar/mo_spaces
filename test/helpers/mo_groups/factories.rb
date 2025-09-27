@@ -11,6 +11,14 @@ module MoGroups::Factories
     ::SpaceUser.create!(space: space, user: user, role: role, tombstoned_at: tombstoned_at, email: email)
   end
 
+  def create_space_with_user(space_args: {}, user_args: {}, space_user_args: {})
+    user = create_user(user_args)
+    space = create_space(space_args)
+    space_user = create_space_user(**space_user_args.merge(user: user, space: space))
+
+    [space, space_user, user]
+  end
+
   def valid_space_attributes(attrs={})
     subdomain = attrs.delete(:subdomain) || generate_space_subdomain
     {
@@ -30,7 +38,7 @@ module MoGroups::Factories
 
   def generate_space_subdomain
     @unique_space_subdomain_id ||= 1
-    subdomain = "Space #{@unique_space_subdomain_id.to_s}"
+    subdomain = "space#{@unique_space_subdomain_id.to_s}"
     @unique_space_subdomain_id += 1
 
     subdomain
