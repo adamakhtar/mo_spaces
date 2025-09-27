@@ -10,7 +10,7 @@ class Space < ApplicationRecord
   has_many :users, through: :space_users
 
   validates :name, presence: true, length: { minimum: 3, maximum: 60 }
-  validates :subdomain, presence: true, uniqueness: true, length: { minimum: 3, maximum: 16 }
+  validates :subdomain, presence: true, uniqueness: true, length: { minimum: 3, maximum: 16 }, format: { with: -> { MoGroups.config.subdomain_regex }  }
 
   #========================================================
   # 🔎 Queries
@@ -51,11 +51,11 @@ class Space < ApplicationRecord
       space_user.save!
     end
 
-    return {success: true, space: space, space_user: space_user}
+    { success: true, space: space, space_user: space_user }
 
   rescue ActiveRecord::RecordInvalid => e
     if e.record.is_a?(Space)
-      return {success: false, space: space, error: :invalid_record, invalid_record: e.record}
+      return { success: false, space: space, error: :invalid_record, invalid_record: e.record }
     end
 
     raise e # exceptional if space_user
@@ -64,15 +64,15 @@ class Space < ApplicationRecord
   def add_user(user:, role: :standard)
     enforce_user_not_tombstoned!(user:)
 
-    return {success: false, error: :already_member} if space_users.exists?(user: user)
-    return {success: false, error: :invalid_role, error_message: "only one owner can exist in a space"} if role == :owner
+    return { success: false, error: :already_member } if space_users.exists?(user: user)
+    return { success: false, error: :invalid_role, error_message: "only one owner can exist in a space" } if role == :owner
 
     space_user = space_users.new(user: user, role: role)
 
     if space_user.save
-      return {success: true, space_user: space_user}
+      { success: true, space_user: space_user }
     else
-      return {success: false, error: :invalid_record, invalid_record: space_user}
+      { success: false, error: :invalid_record, invalid_record: space_user }
     end
   end
 
@@ -80,13 +80,13 @@ class Space < ApplicationRecord
     enforce_user_not_tombstoned!(user:)
 
     space_user = space_users.find_by(user: user)
-    return {success: false, error: :not_a_member, error_message: "user is not a member of the space"} if !space_user
-    return {success: false, error: :cannot_change_owner_role, error_message: "owner cannot be changed to a different role"} if space_user.owner_role?
+    return { success: false, error: :not_a_member, error_message: "user is not a member of the space" } if !space_user
+    return { success: false, error: :cannot_change_owner_role, error_message: "owner cannot be changed to a different role" } if space_user.owner_role?
 
     if space_user.update(role: role)
-      return {success: true}
+      { success: true }
     else
-      return {success: false, error: :invalid_record, invalid_record: space_user}
+      { success: false, error: :invalid_record, invalid_record: space_user }
     end
   end
 
@@ -95,47 +95,47 @@ class Space < ApplicationRecord
 
     current_owner = space_users.find_by(role: :owner)
     new_owner = space_users.find_by(user: to)
-    return {success: false, error: :not_a_member, error_message: "user is not a member of the space"} if !new_owner
-    return {success: false, error: :already_the_owner, error_message: "user is already the owner of the space"} if new_owner.owner_role?
+    return { success: false, error: :not_a_member, error_message: "user is not a member of the space" } if !new_owner
+    return { success: false, error: :already_the_owner, error_message: "user is already the owner of the space" } if new_owner.owner_role?
 
     self.class.transaction do
       current_owner.update!(role: :admin)
       new_owner.update!(role: :owner)
     end
 
-    return {success: true, new_owner: new_owner, old_owner: current_owner}
+    { success: true, new_owner: new_owner, old_owner: current_owner }
 
   rescue ActiveRecord::RecordInvalid => e
-    return {success: false, error: :invalid_record, invalid_record: e.record}
+    { success: false, error: :invalid_record, invalid_record: e.record }
   end
 
   def tombstone_user(user:)
     enforce_user_not_tombstoned!(user:)
 
     space_user = space_users.find_by(user: user)
-    return {success: false, error: :not_a_member, error_message: "user is not a member of the space"} if !space_user
-    return {success: false, error: :cannot_tombstone_owner, error_message: "owner cannot be tombstoned"} if space_user.owner_role?
+    return { success: false, error: :not_a_member, error_message: "user is not a member of the space" } if !space_user
+    return { success: false, error: :cannot_tombstone_owner, error_message: "owner cannot be tombstoned" } if space_user.owner_role?
 
     space_user.prepare_for_tombstone
     if space_user.save
 
-      return {success: true}
+      { success: true }
     else
-      return {success: false, error: :invalid_record, invalid_record: space_user}
+      { success: false, error: :invalid_record, invalid_record: space_user }
     end
   end
 
   def ressurect_user(user:, role:)
     space_user = space_users.lookup_tombstoned(email: user.email)
-    return {success: false, error: :user_not_tombstoned, error_message: "cannot ressurect a user who is not tombstoned"} if !space_user
-    return {success: false, error: :invalid_role, error_message: "cannot assign #{role} role when resurrecting a user"} if role == :owner || role == :tombstoned
+    return { success: false, error: :user_not_tombstoned, error_message: "cannot ressurect a user who is not tombstoned" } if !space_user
+    return { success: false, error: :invalid_role, error_message: "cannot assign #{role} role when resurrecting a user" } if role == :owner || role == :tombstoned
 
     space_user.prepare_for_ressurrection(user:, role:)
 
     if space_user.save
-      return {success: true, space_user: space_user}
+      { success: true, space_user: space_user }
     else
-      return {success: false, error: :invalid_record, invalid_record: space_user}
+      { success: false, error: :invalid_record, invalid_record: space_user }
     end
   end
 
@@ -144,6 +144,10 @@ class Space < ApplicationRecord
   def enforce_user_not_tombstoned!(user:)
     tombstoned_space_user = space_users.lookup_tombstoned(email: user.email)
     raise UserAlreadyTombstonedError.new(user: user, space: self, space_user: tombstoned_space_user) if tombstoned_space_user
+  end
+
+  def subdomain_regex
+    MoGroups.config.subdomain_regex
   end
 
   class UserAlreadyTombstonedError < StandardError

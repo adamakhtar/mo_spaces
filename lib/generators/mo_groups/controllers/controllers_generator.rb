@@ -29,7 +29,7 @@ module MoGroups
         routes = <<~RUBY
           resources :spaces, only: [:index, :new, :create]
 
-          constraints subdomain: /[a-z0-9]{3,16}/ do
+          constraints subdomain: MoGroups.config.subdomain_regex do
             namespace :tenant do
               namespace :settings do
                 resource :space, only: [:edit]

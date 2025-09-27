@@ -8,7 +8,7 @@ class SpaceTest < ActiveSupport::TestCase
   # Validations
   #########################################################
 
-  test "valdates subdomain is between 3 and 16 characters" do
+  test "validates subdomain is between 3 and 16 characters" do
     # valid lengths
     space = Space.new(valid_space_attributes(subdomain: "a" * 3))
     assert space.valid?
@@ -20,6 +20,16 @@ class SpaceTest < ActiveSupport::TestCase
     refute space.valid?
     space = Space.new(valid_space_attributes(subdomain: "a" * 17))
     refute space.valid?
+  end
+
+  test "validates subdomain format according to config" do
+    with_stubbed_config(subdomain_regex: /\A[a-z]+\z/) do
+      space = Space.new(valid_space_attributes(subdomain: "abc"))
+      assert space.valid?
+
+      space = Space.new(valid_space_attributes(subdomain: "123"))
+      refute space.valid?
+    end
   end
 
   test "validates subdomain is unique" do
