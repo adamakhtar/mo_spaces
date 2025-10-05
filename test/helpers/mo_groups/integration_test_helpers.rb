@@ -5,4 +5,12 @@ module MoGroups::IntegrationTestHelpers
     block.call
     host! "www.example.com"
   end
+
+  def mock_policy(policy_class, actor:, record:, queries:)
+    policy_mock = mock("policy_mock")
+    Array.wrap(queries).each do |query, return_value|
+      policy_mock.expects(query).returns(return_value)
+    end
+    policy_class.expects(:new).with(actor, record).returns(policy_mock)
+  end
 end

@@ -9,13 +9,15 @@ class Tenant::BaseController < ApplicationController
   private
 
   def load_space_user_and_space!
-    Current.user = current_user
     Current.space_user = Current.user.space_users.includes(:space).find_by!(space: { subdomain: request.subdomain })
     Current.space = Current.space_user.space
+
+  rescue ActiveRecord::RecordNotFound => e
+    raise Pundit::NotAuthorizedError, "Unauthorized access to tenant #{request.subdomain}. #{e.model} for user #{Current.user.id} not found"
   end
 
   def authorize_space!
-    authorize [ :tenant, Current.space ]
+    authorize [ :tenant, Current.space ], :show?
   end
 
   def pundit_user
@@ -29,7 +31,7 @@ class Tenant::BaseController < ApplicationController
       # a user who can't view a space at all gets kicked out of the tenant area and to the root path
       redirect_to root_path
     else
-      # otherwise they can go back to the previous page
+      # otherwise they can go back to the previous page (which could be within the tenant area)
       redirect_back_or_to root_path
     end
   end

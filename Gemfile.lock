@@ -78,6 +78,7 @@ GEM
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
       uri (>= 0.13.1)
+    ansi (1.5.0)
     ast (2.4.3)
     base64 (0.3.0)
     bcrypt (3.1.20)
@@ -124,6 +125,13 @@ GEM
     marcel (1.0.4)
     mini_mime (1.1.5)
     minitest (5.25.5)
+    minitest-reporters (1.7.1)
+      ansi
+      builder
+      minitest (>= 5.0)
+      ruby-progressbar
+    mocha (2.7.1)
+      ruby2_keywords (>= 0.0.5)
     net-imap (0.5.10)
       date
       net-protocol
@@ -255,6 +263,7 @@ GEM
       rubocop-performance (>= 1.24)
       rubocop-rails (>= 2.30)
     ruby-progressbar (1.13.0)
+    ruby2_keywords (0.0.5)
     securerandom (0.4.1)
     stringio (3.1.7)
     thor (1.4.0)
@@ -289,7 +298,9 @@ PLATFORMS
 DEPENDENCIES
   debug
   devise
+  minitest-reporters
   mo_groups!
+  mocha
   pg
   propshaft
   puma

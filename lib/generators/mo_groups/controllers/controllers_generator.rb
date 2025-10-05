@@ -9,11 +9,20 @@ module MoGroups
       def modify_application_controller
         inject_into_class "app/controllers/application_controller.rb", "ApplicationController" do
           code = <<-RUBY
+            rescue_from Pundit::NotAuthorizedError, with: :rescue_pundit_not_authorized_error
+
+            alias_method :authenticate_user!, :original_devise_authenticate_user!
+
+            def authenticate_user!
+              original_devise_authenticate_user!
+              Current.user = current_user
+            end
+
             protected
 
-            def load_and_authenticate_user!
-              authenticate_user!
-              Current.user = current_user
+            def rescue_pundit_not_authorized_error(exception)
+              flash[:alert] = "You are not authorized to access this page."
+              redirect_to root_path
             end
           RUBY
 

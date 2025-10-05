@@ -5,12 +5,17 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
 
   include MoGroups::Factories
   include MoGroups::ConfigTestHelpers
+  include MoGroups::IntegrationTestHelpers
 
   def setup
     # Temporaryy fix for known issue with devise
     # https://github.com/heartcombo/devise/issues/5794
     Rails.application.reload_routes_unless_loaded
   end
+
+  #========================================================
+  # :index | GET spaces/
+  #========================================================
 
   test "GET spaces/index is successful and displays the correct spaces" do
     user = create_user
@@ -26,7 +31,9 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
 
     sign_in(user)
 
+
     get spaces_url
+
     assert_response :success
     assert_match "Space OK", response.body
     refute_match "Space Tombstoned", response.body
@@ -42,6 +49,26 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to new_space_path
   end
+
+  test "unauthenticated GET spaces/index redirects to sign in path" do
+    get spaces_url
+    assert_redirected_to new_user_session_path
+  end
+
+  test "GET spaces/index performs authorization and redirects unuauthorized users to root path" do
+    user = create_user
+    sign_in(user)
+
+    mock_policy(SpacePolicy, actor: user, record: Space, queries: { index?: false })
+
+    get spaces_url
+
+    assert_redirected_to root_path
+  end
+
+  #========================================================
+  # :new | GET spaces/new
+  #========================================================
 
   test "GET spaces/new is successful" do
     user = create_user
@@ -65,12 +92,32 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "unauthenticated GET spaces/new redirects to sign in path" do
+    get new_space_url
+    assert_redirected_to new_user_session_path
+  end
+
+  test "GET spaces/new performs authorization and redirects unauthorized users to root path" do
+    user = create_user
+    sign_in(user)
+
+    mock_policy(SpacePolicy, actor: user, record: Space, queries: { new?: false })
+
+    get new_space_url
+
+    assert_redirected_to root_path
+  end
+
+  #========================================================
+  # :create | POST spaces/
+  #========================================================
+
   test "POST spaces/ is successful and redirects with valid params" do
     user = create_user
 
     sign_in(user)
 
-    post spaces_path, params: {space: {name: "Space 1", subdomain: "space1"}}
+    post spaces_path, params: { space: { name: "Space 1", subdomain: "space1" } }
 
     assert_redirected_to "/dashboard"
   end
@@ -80,7 +127,7 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
 
     sign_in(user)
 
-    post spaces_path, params: {space: {name: ""}}
+    post spaces_path, params: { space: { name: "" } }
 
     assert_response :success
     assert_match "There was a problem creating your space", response.body
@@ -92,25 +139,25 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
     sign_in(user)
 
     with_stubbed_config(space_ownership_limit_per_user: 0) do
-      post spaces_path, params: {space: {name: "Space 1"}}
+      post spaces_path, params: { space: { name: "Space 1" } }
 
       assert_redirected_to spaces_path
     end
   end
 
-
-  test "unauthenticated GET spaces/index redirects to sign in path" do
-    get spaces_url
-    assert_redirected_to new_user_session_path
-  end
-
-  test "unauthenticated GET spaces/new redirects to sign in path" do
-    get new_space_url
-    assert_redirected_to new_user_session_path
-  end
-
   test "unauthenticated POST spaces/ redirects to sign in path" do
     post spaces_url
     assert_redirected_to new_user_session_path
+  end
+
+  test "POST spaces/ performs authorizations and redirects unauthorized users to root path" do
+    user = create_user
+    sign_in(user)
+
+    mock_policy(SpacePolicy, actor: user, record: Space, queries: { create?: false })
+
+    post spaces_url
+
+    assert_redirected_to root_path
   end
 end

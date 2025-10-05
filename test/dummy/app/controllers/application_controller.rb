@@ -5,10 +5,23 @@ class ApplicationController < ActionController::Base
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
 
+  rescue_from Pundit::NotAuthorizedError, with: :rescue_pundit_not_authorized_error
+
+  alias_method :original_authenticate_user!, :authenticate_user!
+
   private
 
-  def load_and_authenticate_user!
-    authenticate_user!
+  def authenticate_user!
+    original_authenticate_user!
     Current.user = current_user
+  end
+
+  def pundit_user
+    Current.user
+  end
+
+  def rescue_pundit_not_authorized_error(exception)
+    flash[:alert] = "You are not authorized to access this page."
+    redirect_to root_path
   end
 end

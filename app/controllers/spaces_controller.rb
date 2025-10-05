@@ -1,8 +1,10 @@
 class SpacesController < ApplicationController
-  before_action :load_and_authenticate_user!
+  before_action :authenticate_user!
   before_action :enforce_maximum_space_ownership_limit, only: [ :new, :create ]
 
   def index
+    authorize Space
+
     @spaces = Space.all_for_user(user: Current.user)
     @can_own_more_spaces = !Space.ownership_limit_reached_for_user?(user: Current.user)
 
@@ -14,10 +16,12 @@ class SpacesController < ApplicationController
   end
 
   def new
+    authorize Space
     @space = Space.new
   end
 
   def create
+    authorize Space
     result = Space.create_with_owner(user: Current.user, attributes: space_params)
 
     @space = result[:space]

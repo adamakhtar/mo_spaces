@@ -24,4 +24,6 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "rails", ">= 8.0.2.1"
   spec.add_development_dependency "debug"
+  spec.add_development_dependency "minitest-reporters"
+  spec.add_development_dependency "mocha"
 end
