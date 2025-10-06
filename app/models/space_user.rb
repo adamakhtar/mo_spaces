@@ -51,6 +51,12 @@ class SpaceUser < ApplicationRecord
   #  Helper methods
   #########################################################
 
+  TOMBSTONE_ATTRIBUTES.each do |attribute|
+    define_method(attribute) do
+      tombstoned_role? ? self[attribute] : self.user[attribute]
+    end
+  end
+
   def alive_role?
     ALIVE_ROLES.include?(self.role.to_sym)
   end

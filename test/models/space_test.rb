@@ -397,7 +397,8 @@ class SpaceTest < ActiveSupport::TestCase
       assert_equal space.id, result[:space_user].space_id
       assert_equal user.id, result[:space_user].user_id
       # tombstoned attributes are blanked out as user is now source of truth
-      assert_nil result[:space_user].email
+      assert_nil result[:space_user][:email]
+      assert_equal user.email, result[:space_user].email
     end
   end
 
