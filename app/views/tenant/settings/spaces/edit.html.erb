@@ -1,1 +1,18 @@
-<h1>Change your space name<h1>
+<h1>Change your space name</h1>
+
+<%= form_with model: @space, url: tenant_settings_space_path(@space), method: :patch do |f| %>
+  <% if @space.errors.any? %>
+    <div>
+      <p><%= @space.errors.full_messages.join(". ") %>.</p>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :name %>
+    <%= f.text_field :name %>
+  </div>
+
+  <div>
+    <%= f.submit "Save" %>
+  </div>
+<% end %>

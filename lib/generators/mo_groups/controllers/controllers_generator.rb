@@ -41,7 +41,7 @@ module MoGroups
           constraints subdomain: MoGroups.config.subdomain_regex do
             namespace :tenant do
               namespace :settings do
-                resource :space, only: [:edit]
+                resource :space, only: [:edit, :update]
               end
             end
           end

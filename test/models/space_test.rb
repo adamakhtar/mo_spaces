@@ -38,6 +38,19 @@ class SpaceTest < ActiveSupport::TestCase
     refute space.valid?
   end
 
+  test "validates name is between 3 and 60 characters" do
+    space = Space.new(valid_space_attributes(name: "a" * 3))
+    assert space.valid?
+    space = Space.new(valid_space_attributes(name: "a" * 60))
+    assert space.valid?
+
+    # invalid lengths
+    space = Space.new(valid_space_attributes(name: "a" * 2))
+    refute space.valid?
+    space = Space.new(valid_space_attributes(name: "a" * 61))
+    refute space.valid?
+  end
+
   #########################################################
   # .all_for_user
   #########################################################
@@ -435,7 +448,22 @@ class SpaceTest < ActiveSupport::TestCase
     assert_equal "cannot assign tombstoned role when resurrecting a user", result[:error_message]
     assert_nil space_user.user_id
   end
+
+  #########################################################
+  # #update_settings
+  #########################################################
+
+  test "#update_settings is successful with valid params and updates the space name" do
+    space = create_space
+    result = space.update_settings(name: "New Name")
+    assert result[:success]
+    assert_equal "New Name", space.name
+  end
+
+  test "#update_settings fails with invalid params and does not update the space name" do
+    space = create_space
+    result = space.update_settings(name: nil)
+    refute result[:success]
+    assert_match "Name can't be blank", space.errors.full_messages.join(", ")
+  end
 end
-
-
-# Fix space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned)

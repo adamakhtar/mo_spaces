@@ -29,7 +29,7 @@ class Tenant::BaseController < ApplicationController
 
     if exception.record.is_a?(Space) && exception.query == :show?
       # a user who can't view a space at all gets kicked out of the tenant area and to the root path
-      redirect_to root_path
+      redirect_to root_url(subdomain: false)
     else
       # otherwise they can go back to the previous page (which could be within the tenant area)
       redirect_back_or_to root_path

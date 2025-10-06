@@ -139,6 +139,16 @@ class Space < ApplicationRecord
     end
   end
 
+  def update_settings(name:)
+    self.assign_attributes(name:)
+
+    if self.save
+      { success: true }
+    else
+      { success: false, error: :invalid_record }
+    end
+  end
+
   private
 
   def enforce_user_not_tombstoned!(user:)
