@@ -14,23 +14,23 @@ class Tenant::Settings::SpacesControllerTest < ActionDispatch::IntegrationTest
   end
 
   #========================================================
-  # :edit | GET tenant/settings/space_settings/:id/edit
+  # :edit | GET tenant/settings/space/edit
   #========================================================
 
-  test "GET tenant/settings/space_settings/:id/edit is success when user is owner" do
+  test "GET tenant/settings/space/edit is success when user is owner" do
     space, _space_user, user = create_space_with_user(space_user_args: { role: :owner })
 
     sign_in user
 
     within_subdomain(space) do
-      get edit_tenant_settings_space_path(space)
+      get edit_tenant_settings_space_path()
 
       assert_response :success
       assert_match "Change your space name", response.body
     end
   end
 
-  test "GET tenant/settings/space_settings/:id/edit performs authorization and redirects unauthorized users to root path" do
+  test "GET tenant/settings/space/edit performs authorization and redirects unauthorized users to root path" do
     space, space_user, user = create_space_with_user(space_user_args: { role: :owner })
 
     sign_in(user)
@@ -38,20 +38,20 @@ class Tenant::Settings::SpacesControllerTest < ActionDispatch::IntegrationTest
     mock_policy(Tenant::SpacePolicy, actor: space_user, record: space, queries: { show?: true, edit?: false })
 
     within_subdomain(space) do
-      get edit_tenant_settings_space_path(space)
+      get edit_tenant_settings_space_path()
     end
 
     assert_redirected_to root_path
   end
 
-  test "GET tenant/settings/space_settings/:id/edit redirects unauthorized tenant access to root path" do
+  test "GET tenant/settings/space/edit redirects unauthorized tenant access to root path" do
     space, _space_user, _user = create_space_with_user(space_user_args: { role: :owner })
     other_user = create_user(email: "other@test.com")
 
     sign_in(other_user)
 
     within_subdomain(space) do
-      get edit_tenant_settings_space_path(space)
+      get edit_tenant_settings_space_path()
     end
 
     assert_redirected_to root_path
@@ -68,9 +68,9 @@ class Tenant::Settings::SpacesControllerTest < ActionDispatch::IntegrationTest
   end
 
   #========================================================
-  # :update | PATCH tenant/settings/space_settings/:id
+  # :update | PATCH tenant/settings/space/:id
   #========================================================
-  test "PATCH tenant/settings/space_settings/:id is success when user is owner" do
+  test "PATCH tenant/settings/space/:id is success when user is owner" do
     space, _space_user, user = create_space_with_user(space_user_args: { role: :owner })
 
     sign_in user
@@ -82,7 +82,7 @@ class Tenant::Settings::SpacesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "PATCH tenant/settings/space_settings/:id performs authorization and redirects unauthorized users to root path" do
+  test "PATCH tenant/settings/space/:id performs authorization and redirects unauthorized users to root path" do
     space, space_user, user = create_space_with_user(space_user_args: { role: :owner })
 
     sign_in(user)
@@ -96,7 +96,7 @@ class Tenant::Settings::SpacesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
-  test "PATCH tenant/settings/space_settings/:id redirects unauthorized tenant access to root path" do
+  test "PATCH tenant/settings/space/:id redirects unauthorized tenant access to root path" do
     space, _space_user, _user = create_space_with_user(space_user_args: { role: :owner })
     other_user = create_user(email: "other@test.com")
 

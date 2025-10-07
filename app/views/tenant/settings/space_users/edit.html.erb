@@ -1,0 +1,12 @@
+<h1>Edit member <%= @space_user.email %></h1>
+
+<%= form_with model: @space_user, url: tenant_settings_space_user_path(@space_user), method: :patch do |f| %>
+  <div>
+    <%= f.label :role %>
+    <%= f.select :role, SpaceUser::ADJUSTABLE_ROLES_FOR_SELECT %>
+  </div>
+
+  <div>
+    <%= f.submit "Save" %>
+  </div>
+<% end %>

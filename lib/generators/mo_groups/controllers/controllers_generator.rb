@@ -42,6 +42,7 @@ module MoGroups
             namespace :tenant do
               namespace :settings do
                 resource :space, only: [:edit, :update]
+                resources :space_users, only: [:index, :edit, :update]
               end
             end
           end

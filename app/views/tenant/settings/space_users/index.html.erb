@@ -1,0 +1,11 @@
+<h1>Members of <%= @space.name %></h1>
+
+<ul>
+  <% @space_users.each do |space_user| %>
+    <li>
+      <%= space_user.email %>
+      <%= space_user.role %>
+      <%= link_to "Edit", edit_tenant_settings_space_user_path(space_user) %>
+    </li>
+  <% end %>
+</ul>

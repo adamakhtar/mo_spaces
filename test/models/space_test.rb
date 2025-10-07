@@ -72,7 +72,49 @@ class SpaceTest < ActiveSupport::TestCase
     assert_equal [ alive_space_a, alive_space_b ].sort, results.sort
   end
 
+  #########################################################
+  # #all_space_users
+  #########################################################
 
+  test ".all_space_users returns all space users for the space" do
+    space, space_user, _user = create_space_with_user(user_args: { email: "test@test.com" }, space_user_args: { role: :standard })
+    _other_space, _other_space_user, _other_user = create_space_with_user(user_args: { email: "other@test.com" }, space_user_args: { role: :standard })
+
+    results = space.all_space_users
+
+    assert_equal [ space_user ].sort, results.sort
+  end
+
+  #########################################################
+  # #find_space_user
+  #########################################################
+
+  test "#find_space_user returns the space user for the space if they are alive and found" do
+    space, space_user, _user = create_space_with_user(user_args: { email: "test@test.com" }, space_user_args: { role: :standard })
+    fellow_user = create_user(email: "fellow@test.com")
+    _fellow_space_user = create_space_user(space: space, user: fellow_user, role: :standard)
+
+    results = space.find_space_user(space_user.id)
+
+    assert_equal space_user, results
+  end
+
+  test "#find_space_user raises error when the space user is dead" do
+    space = create_space
+    dead_space_user = create_space_user(space: space, user: nil, email: "test@test.com", role: :tombstoned, tombstoned_at: Time.current)
+
+    assert_raises ActiveRecord::RecordNotFound do
+      space.find_space_user(dead_space_user.id)
+    end
+  end
+
+  test "#find_space_user raises error when the space user is not found" do
+    space = create_space
+
+    assert_raises ActiveRecord::RecordNotFound do
+      space.find_space_user(99999)
+    end
+  end
 
   #########################################################
   # .ownership_limit_reached_for_user?
@@ -186,7 +228,7 @@ class SpaceTest < ActiveSupport::TestCase
   test "#add_user raises error when attempting to add a user who is already tombstoned in the space" do
     space = create_space
     user = create_user
-    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned, role: :tombstoned, tombstoned_at: Time.current)
+    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned, tombstoned_at: Time.current)
 
     assert_no_difference "SpaceUser.count" do
       assert_raises Space::UserAlreadyTombstonedError do
@@ -200,29 +242,31 @@ class SpaceTest < ActiveSupport::TestCase
    # #change_role
    #########################################################
 
-   test "#change_role is successful with valid user and role" do
+   test "#change_role is successful with valid space_user and role" do
      space = create_space
      user = create_user
      space_user = create_space_user(space: space, user: user, role: :standard)
 
      result = nil
      assert_changes -> { space_user.reload.role }, from: "standard", to: "admin" do
-       result = space.change_role(user: user, role: :admin)
+       result = space.change_role(space_user_id: space_user.id, role: :admin)
      end
      assert result[:success]
    end
 
-  test "#change_role fails when attempting to change the role of a user who is not a member" do
+  test "#change_role fails when attempting to change the role of a space_user who is not a member" do
     space = create_space
-    user = create_user
+    other_user = create_user
+    other_space = create_space
+    other_space_user = create_space_user(space: other_space, user: other_user, role: :standard)
 
     result = nil
     assert_no_difference "SpaceUser.count" do
-      result = space.change_role(user: user, role: :admin)
+      result = space.change_role(space_user_id: other_space_user.id, role: :admin)
     end
     refute result[:success]
     assert_equal :not_a_member, result[:error]
-    assert_equal "user is not a member of the space", result[:error_message]
+    assert_equal "space user is not a member of the space", result[:error_message]
   end
 
   test "#change_role fails when attempting to change the role of the owner" do
@@ -232,24 +276,11 @@ class SpaceTest < ActiveSupport::TestCase
 
     result = nil
     assert_no_changes -> { space_user.reload.role } do
-      result = space.change_role(user: user, role: :admin)
+      result = space.change_role(space_user_id: space_user.id, role: :admin)
     end
     refute result[:success]
     assert_equal :cannot_change_owner_role, result[:error]
     assert_equal "owner cannot be changed to a different role", result[:error_message]
-  end
-
-  test "#change_role raises error when attempting to change the role of a tombstoned user" do
-    space = create_space
-    user = create_user
-    space_user = create_space_user(space: space, user: nil, email: user.email, role: :tombstoned, tombstoned_at: Time.current)
-
-    assert_no_changes -> { space_user.role } do
-      assert_raises Space::UserAlreadyTombstonedError do
-        result = space.change_role(user: user, role: :admin)
-        refute result[:success]
-      end
-    end
   end
 
   #########################################################

@@ -3,18 +3,21 @@ class SpaceUser < ApplicationRecord
   ADMIN_ROLE = :admin
   STANDARD_ROLE = :standard
   TOMBSTONED_ROLE = :tombstoned
-  ALIVE_ROLES = [OWNER_ROLE, ADMIN_ROLE, STANDARD_ROLE].freeze
-  DEAD_ROLES = [TOMBSTONED_ROLE].freeze
+  ALIVE_ROLES = [ OWNER_ROLE, ADMIN_ROLE, STANDARD_ROLE ].freeze
+  DEAD_ROLES = [ TOMBSTONED_ROLE ].freeze
+  # Roles that a user can be changed to
+  ADJUSTABLE_ROLES = [ ADMIN_ROLE, STANDARD_ROLE ].freeze
+  ADJUSTABLE_ROLES_FOR_SELECT = ADJUSTABLE_ROLES.map { |role| [ role.to_s.titleize, role ] }.freeze
 
-  TOMBSTONE_ATTRIBUTES = [:email]
+  TOMBSTONE_ATTRIBUTES = [ :email ]
 
   belongs_to :user, optional: true
   belongs_to :space
 
-  scope :having_any_roles, ->(roles){ where(role: roles) }
+  scope :having_any_roles, ->(roles) { where(role: roles) }
   scope :alive, -> { having_any_roles(ALIVE_ROLES) }
 
-  enum :role, {OWNER_ROLE => 0, ADMIN_ROLE => 1, STANDARD_ROLE => 2, TOMBSTONED_ROLE => 100}, suffix: true
+  enum :role, { OWNER_ROLE => 0, ADMIN_ROLE => 1, STANDARD_ROLE => 2, TOMBSTONED_ROLE => 100 }, suffix: true
 
   validates :user_id, presence: true, unless: :tombstoned_role?
   validates :space_id, presence: true

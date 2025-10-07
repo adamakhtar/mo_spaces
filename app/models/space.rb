@@ -28,6 +28,16 @@ class Space < ApplicationRecord
     space_users.where(user_id: user.id).take!
   end
 
+  def all_space_users(include_user: true)
+    space_user_scope = space_users.order(role: :desc)
+    space_user_scope = space_user_scope.includes(:user) if include_user
+    space_user_scope
+  end
+
+  def find_space_user(id)
+    space_users.alive.find(id)
+  end
+
   private
 
   def self.total_spaces_for(user:, having_any_roles: SpaceUser::ALIVE_ROLES)
@@ -76,11 +86,10 @@ class Space < ApplicationRecord
     end
   end
 
-  def change_role(user:, role:)
-    enforce_user_not_tombstoned!(user:)
+  def change_role(space_user_id:, role:)
+    space_user = space_users.alive.find_by(id: space_user_id)
 
-    space_user = space_users.find_by(user: user)
-    return { success: false, error: :not_a_member, error_message: "user is not a member of the space" } if !space_user
+    return { success: false, error: :not_a_member, error_message: "space user is not a member of the space" } if !space_user
     return { success: false, error: :cannot_change_owner_role, error_message: "owner cannot be changed to a different role" } if space_user.owner_role?
 
     if space_user.update(role: role)
