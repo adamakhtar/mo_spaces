@@ -43,6 +43,7 @@ module MoGroups
               namespace :settings do
                 resource :space, only: [:edit, :update]
                 resources :space_users, only: [:index, :edit, :update]
+                resource :space_ownership, only: [:edit, :update]
               end
             end
           end

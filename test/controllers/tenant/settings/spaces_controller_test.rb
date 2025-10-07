@@ -26,7 +26,7 @@ class Tenant::Settings::SpacesControllerTest < ActionDispatch::IntegrationTest
       get edit_tenant_settings_space_path()
 
       assert_response :success
-      assert_match "Change your space name", response.body
+      assert_match "Change the name of #{space.name}", response.body
     end
   end
 

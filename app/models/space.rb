@@ -5,6 +5,10 @@ class Space < ApplicationRecord
     def lookup_tombstoned(email:)
       self.tombstoned_role.find_by(email:)
     end
+
+    def find_owner
+      self.owner_role.take!
+    end
   end
 
   has_many :users, through: :space_users
@@ -24,8 +28,16 @@ class Space < ApplicationRecord
     total_spaces_for(user:, having_any_roles: SpaceUser::OWNER_ROLE) >= MoGroups.config.space_ownership_limit_per_user
   end
 
+  def find_owner
+    space_users.find_owner
+  end
+
   def find_space_user_by_user!(user)
     space_users.where(user_id: user.id).take!
+  end
+
+  def find_space_user(id)
+    space_users.alive.find(id)
   end
 
   def all_space_users(include_user: true)
@@ -34,8 +46,8 @@ class Space < ApplicationRecord
     space_user_scope
   end
 
-  def find_space_user(id)
-    space_users.alive.find(id)
+  def all_space_users_excluding_owner
+    space_users.alive.excluding_owner.order(role: :asc)
   end
 
   private
@@ -99,13 +111,11 @@ class Space < ApplicationRecord
     end
   end
 
-  def change_owner(to:)
-    enforce_user_not_tombstoned!(user: to)
-
-    current_owner = space_users.find_by(role: :owner)
-    new_owner = space_users.find_by(user: to)
-    return { success: false, error: :not_a_member, error_message: "user is not a member of the space" } if !new_owner
-    return { success: false, error: :already_the_owner, error_message: "user is already the owner of the space" } if new_owner.owner_role?
+  def change_owner(to_space_user_id:)
+    current_owner = find_owner
+    new_owner = space_users.alive.find_by(id: to_space_user_id)
+    return { success: false, error: :not_a_member, error_message: "This user is not a member of the space" } if !new_owner
+    return { success: false, error: :already_the_owner, error_message: "This user is already the owner of the space" } if new_owner.owner_role?
 
     self.class.transaction do
       current_owner.update!(role: :admin)
@@ -115,7 +125,7 @@ class Space < ApplicationRecord
     { success: true, new_owner: new_owner, old_owner: current_owner }
 
   rescue ActiveRecord::RecordInvalid => e
-    { success: false, error: :invalid_record, invalid_record: e.record }
+    { success: false, error: :invalid_record, invalid_record: e.record, error_message: e.record.errors.full_messages.to_sentence }
   end
 
   def tombstone_user(user:)

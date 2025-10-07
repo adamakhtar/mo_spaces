@@ -1,0 +1,35 @@
+<h1>Change the owner of <%= @space.name %></h1>
+
+<div>
+  <p><%= @space_owner.email %> is the current owner of this space.</p>
+</div>
+
+<% if @owner_options.none? %>
+  <div>
+    <p>
+      There are no other members of the space to change the owner to.
+      First <%= link_to "add new members to the space", tenant_settings_space_users_path(@space) %>.
+    </p>
+  </div>
+<% else %>
+  <div>
+    <p>When you change the owner, the current owner will be demoted to admin.</p>
+  </div>
+
+  <%= form_with url: tenant_settings_space_ownership_path(), method: :patch do |f| %>
+    <div>
+      <%= f.select :id, @owner_options.map { |space_user| [ space_user.email, space_user.id ] } %>
+      <%= f.text_field :email %>
+    </div>
+
+    <div>
+      <%= f.label :confirm_change %>
+      <%= f.text_field :confirm_change %>
+      <p>Type the new owner's email address (<%= @space_owner.email %>) to confirm</p>
+    </div>
+
+    <div>
+      <%= f.submit "Change the owner" %>
+    </div>
+  <% end %>
+<% end%>

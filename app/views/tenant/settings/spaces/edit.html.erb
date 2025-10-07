@@ -1,4 +1,4 @@
-<h1>Change your space name</h1>
+<h1>Change the name of <%= @space.name %></h1>
 
 <%= form_with model: @space, url: tenant_settings_space_path(@space), method: :patch do |f| %>
   <% if @space.errors.any? %>

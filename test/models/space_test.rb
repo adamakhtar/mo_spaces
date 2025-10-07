@@ -86,6 +86,20 @@ class SpaceTest < ActiveSupport::TestCase
   end
 
   #########################################################
+  # #all_space_users_excluding_owner
+  #########################################################
+
+  test "#find_all_space_users_excluding_owner returns all space users excluding the owner" do
+    space, _owner_space_user, _owner_user = create_space_with_user(user_args: { email: "test@test.com" }, space_user_args: { role: :owner })
+    fellow_user = create_user(email: "fellow@test.com")
+    fellow_space_user = create_space_user(space: space, user: fellow_user, role: :standard)
+
+    results = space.all_space_users_excluding_owner
+
+    assert_equal [ fellow_space_user ], results
+  end
+
+  #########################################################
   # #find_space_user
   #########################################################
 
@@ -115,6 +129,21 @@ class SpaceTest < ActiveSupport::TestCase
       space.find_space_user(99999)
     end
   end
+
+  #########################################################
+  # #find_owner
+  #########################################################
+
+  test "#find_owner returns the owner of the space" do
+    space, space_user, _user = create_space_with_user(user_args: { email: "test@test.com" }, space_user_args: { role: :owner })
+    fellow_user = create_user(email: "fellow@test.com")
+    _fellow_space_user = create_space_user(space: space, user: fellow_user, role: :standard)
+
+    owner = space.find_owner
+
+    assert_equal space_user, owner
+  end
+
 
   #########################################################
   # .ownership_limit_reached_for_user?
@@ -297,21 +326,19 @@ class SpaceTest < ActiveSupport::TestCase
     result = nil
     assert_changes -> { owner_space_user.reload.role }, from: "owner", to: "admin" do
       assert_changes -> { standard_space_user.reload.role }, from: "standard", to: "owner" do
-        result = space.change_owner(to: standard_user)
+        result = space.change_owner(to_space_user_id: standard_space_user.id)
       end
     end
     assert result[:success]
   end
 
   test "#change_owner fails when attempting to change the owner to a user who is not a member" do
-    space = create_space
-    owner_user = create_user
-    owner_space_user = create_space_user(space: space, user: owner_user, role: :owner)
-    other_user = create_user(email: "test2@test.com")
+    space, owner_space_user, _owner_user = create_space_with_user(user_args: { email: "test@test.com" }, space_user_args: { role: :owner })
+    _other_space, other_space_user, _other_user = create_space_with_user(user_args: { email: "other@test.com" }, space_user_args: { role: :standard })
 
     result = nil
     assert_no_changes -> { SpaceUser.count } do
-      result = space.change_owner(to: other_user)
+      result = space.change_owner(to_space_user_id: other_space_user.id)
     end
 
     owner_space_user.reload
@@ -319,7 +346,7 @@ class SpaceTest < ActiveSupport::TestCase
     assert owner_space_user.owner_role?
     assert_equal owner_space_user.space_id, space.id
     assert_equal :not_a_member, result[:error]
-    assert_equal "user is not a member of the space", result[:error_message]
+    assert_equal "This user is not a member of the space", result[:error_message]
   end
 
   test "#change_owner fails when attempting to change the owner to the same user" do
@@ -327,14 +354,14 @@ class SpaceTest < ActiveSupport::TestCase
     owner_user = create_user
     owner_space_user = create_space_user(space: space, user: owner_user, role: :owner)
 
-    result = space.change_owner(to: owner_user)
+    result = space.change_owner(to_space_user_id: owner_space_user.id)
 
     refute result[:success]
     assert_equal :already_the_owner, result[:error]
-    assert_equal "user is already the owner of the space", result[:error_message]
+    assert_equal "This user is already the owner of the space", result[:error_message]
   end
 
-  test "#change_owner raises error when attempting to change the owner to a user who is already tombstoned" do
+  test "#change_owner fails when attempting to change the owner to a space user who is tombstoned" do
     space = create_space
     owner_user = create_user
     owner_space_user = create_space_user(space: space, user: owner_user, role: :owner)
@@ -342,10 +369,10 @@ class SpaceTest < ActiveSupport::TestCase
     tombstoned_space_user = create_space_user(space: space, user: nil, email: tombstoned_user.email, role: :tombstoned, tombstoned_at: Time.current)
 
     assert_no_changes -> { [ tombstoned_space_user.role, owner_space_user.role ] } do
-      assert_raises Space::UserAlreadyTombstonedError do
-        result = space.change_owner(to: tombstoned_user)
-        refute result[:success]
-      end
+      result = space.change_owner(to_space_user_id: tombstoned_space_user.id)
+      refute result[:success]
+      assert_equal :not_a_member, result[:error]
+      assert_equal "This user is not a member of the space", result[:error_message]
     end
   end
 

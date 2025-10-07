@@ -15,7 +15,9 @@ class SpaceUser < ApplicationRecord
   belongs_to :space
 
   scope :having_any_roles, ->(roles) { where(role: roles) }
+  scope :having_no_roles, ->(roles) { where.not(role: roles) }
   scope :alive, -> { having_any_roles(ALIVE_ROLES) }
+  scope :excluding_owner, -> { having_no_roles([ OWNER_ROLE ]) }
 
   enum :role, { OWNER_ROLE => 0, ADMIN_ROLE => 1, STANDARD_ROLE => 2, TOMBSTONED_ROLE => 100 }, suffix: true
 
