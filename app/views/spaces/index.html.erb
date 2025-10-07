@@ -1,7 +1,7 @@
 <div>
 <% @spaces.each do |space| %>
   <div>
-    <%= link_to space.name, MoGroups.config.access_space_path %>
+    <%= link_to space.name, tenant_root_url(subdomain: space.subdomain) %>
   </div>
 <% end %>
 </div>

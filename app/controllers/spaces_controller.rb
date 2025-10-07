@@ -27,7 +27,7 @@ class SpacesController < ApplicationController
     @space = result[:space]
     @space_user = result[:space_user]
     if result[:success]
-      redirect_to MoGroups.config.access_space_path
+      redirect_to tenant_root_url(subdomain: @space.subdomain), allow_other_host: true
     else
       render :new
     end

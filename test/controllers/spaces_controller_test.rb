@@ -112,14 +112,14 @@ class SpacesControllerTest < ActionDispatch::IntegrationTest
   # :create | POST spaces/
   #========================================================
 
-  test "POST spaces/ is successful and redirects with valid params" do
+  test "POST spaces/ is successful and redirects to the tenant root url with valid params" do
     user = create_user
 
     sign_in(user)
 
     post spaces_path, params: { space: { name: "Space 1", subdomain: "space1" } }
 
-    assert_redirected_to "/dashboard"
+    assert_redirected_to tenant_root_url(subdomain: "space1")
   end
 
   test "POST spaces/ renders new with invalid params" do

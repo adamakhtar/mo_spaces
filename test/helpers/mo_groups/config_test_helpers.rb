@@ -12,7 +12,6 @@ module MoGroups::ConfigTestHelpers
 
   def valid_config_settings(overrides = {})
     {
-      access_space_path: "/dashboard",
       space_ownership_limit_per_user: 1,
       subdomain_regex: /\A[a-z0-9]+\z/
     }.merge(overrides)

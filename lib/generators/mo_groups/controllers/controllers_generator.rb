@@ -40,6 +40,7 @@ module MoGroups
 
           constraints subdomain: MoGroups.config.subdomain_regex do
             namespace :tenant do
+              root "dashboards#show"
               namespace :settings do
                 resource :space, only: [:edit, :update]
                 resources :space_users, only: [:index, :edit, :update]
