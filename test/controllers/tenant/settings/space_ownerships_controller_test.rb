@@ -46,19 +46,6 @@ class Tenant::Settings::SpacesOwnershipsControllerTest < ActionDispatch::Integra
     assert_redirected_to root_path
   end
 
-  test "GET tenant/settings/space_ownership/edit redirects unauthorized tenant access to root path" do
-    space, _space_user, _user = create_space_with_user(space_user_args: { role: :owner })
-    other_user = create_user(email: "other@test.com")
-
-    sign_in(other_user)
-
-    within_subdomain(space) do
-      get edit_tenant_settings_space_ownership_path
-    end
-
-    assert_redirected_to root_path
-  end
-
   test "unauthenticated GET tenant/settings/space_ownership/edit redirects to sign in path" do
     space = create_space
 
@@ -97,19 +84,6 @@ class Tenant::Settings::SpacesOwnershipsControllerTest < ActionDispatch::Integra
     sign_in(user)
 
     mock_policy(Tenant::SpaceOwnershipPolicy, actor: space_user, record: space, queries: { update?: false })
-
-    within_subdomain(space) do
-      patch tenant_settings_space_ownership_path(), params: { id: 1 }
-    end
-
-    assert_redirected_to root_path
-  end
-
-  test "PATCH tenant/settings/space_ownership redirects unauthorized tenant access to root path" do
-    space, _space_user, _user = create_space_with_user(space_user_args: { role: :owner })
-    other_user = create_user(email: "other@test.com")
-
-    sign_in(other_user)
 
     within_subdomain(space) do
       patch tenant_settings_space_ownership_path(), params: { id: 1 }

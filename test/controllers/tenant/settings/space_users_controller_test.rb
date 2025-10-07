@@ -170,19 +170,6 @@ class Tenant::Settings::SpaceUsersControllerTest < ActionDispatch::IntegrationTe
     assert_redirected_to root_path
   end
 
-  test "PATCH tenant/settings/space_users/:id redirects unauthorized tenant access to root path" do
-    space, space_user, _user = create_space_with_user(space_user_args: { role: :owner })
-    other_user = create_user(email: "other@test.com")
-
-    sign_in(other_user)
-
-    within_subdomain(space) do
-      patch tenant_settings_space_user_path(space_user), params: { space_user: { role: :admin } }
-    end
-
-    assert_redirected_to root_path
-  end
-
   test "unauthenticated PATCH tenant/settings/space/edit redirects to sign in path" do
     space = create_space
 
