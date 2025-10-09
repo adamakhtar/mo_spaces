@@ -1,3 +1,5 @@
+# HEADS UP: THIS IS WORK IN PROGRESS AND INCOMPLETE
+
 # MoGroups
 
 This gem provides functionality to allow a user to join multiple spaces (a generic name to represent a Company, Orgnisation, Account etc). It provides a generator to generate all the necessary models, controller, views and tests into your own project. This is preferential, as it is highly likely you will want to customize the logic and its easier and more transparent to do so with actual generated code rather than overriding methods. The downside is when updating this gem you will have to regenerate and use git to work out what code you want to merge in.
