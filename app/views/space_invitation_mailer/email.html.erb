@@ -1,0 +1,7 @@
+<p><%= @space_invitation.inviter.email %> has invited you to join <%= @space_invitation.space.name %>.</p>
+
+<p>Please click the link below to accept the invitation:</p>
+
+<p><%= link_to "Accept Invitation", new_user_registration_url(subdomain: nil) %></p>
+
+<p>If you do not want to accept the invitation, please ignore this email.</p>

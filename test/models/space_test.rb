@@ -73,6 +73,22 @@ class SpaceTest < ActiveSupport::TestCase
   end
 
   #########################################################
+  # #all_space_invitations
+  #########################################################
+
+  test "#all_space_invitations returns all space invitations for the space" do
+    space, space_user, _user = create_space_with_user
+    space_invitation_a = create_space_invitation(space: space, inviter: space_user, email: "invitee1@test.com", role: :standard)
+    space_invitation_b = create_space_invitation(space: space, inviter: space_user, email: "invitee2@test.com", role: :admin)
+    other_space, other_space_user, _other_user = create_space_with_user(user_args: { email: "other@test.com" })
+    _other_space_invitation = create_space_invitation(space: other_space, inviter: other_space_user, email: "other@test.com", role: :standard)
+
+    results = space.all_space_invitations
+
+    assert_equal [ space_invitation_a, space_invitation_b ].sort, results.sort
+  end
+
+  #########################################################
   # #all_space_users
   #########################################################
 
@@ -98,6 +114,21 @@ class SpaceTest < ActiveSupport::TestCase
 
     assert_equal [ fellow_space_user ], results
   end
+
+  #########################################################
+  # #find_owner
+  #########################################################
+
+  test "#find_owner returns the owner of the space" do
+    space, space_user, _user = create_space_with_user(user_args: { email: "test@test.com" }, space_user_args: { role: :owner })
+    fellow_user = create_user(email: "fellow@test.com")
+    _fellow_space_user = create_space_user(space: space, user: fellow_user, role: :standard)
+
+    owner = space.find_owner
+
+    assert_equal space_user, owner
+  end
+
 
   #########################################################
   # #find_space_user
@@ -131,19 +162,25 @@ class SpaceTest < ActiveSupport::TestCase
   end
 
   #########################################################
-  # #find_owner
+  # #find_space_invitation
   #########################################################
 
-  test "#find_owner returns the owner of the space" do
-    space, space_user, _user = create_space_with_user(user_args: { email: "test@test.com" }, space_user_args: { role: :owner })
-    fellow_user = create_user(email: "fellow@test.com")
-    _fellow_space_user = create_space_user(space: space, user: fellow_user, role: :standard)
+  test "#find_space_invitation returns the space invitation for the space when found" do
+    space, space_user, _user = create_space_with_user
+    space_invitation = create_space_invitation(space: space, email: "invitee@test.com", role: :standard, inviter: space_user)
 
-    owner = space.find_owner
+    result = space.find_space_invitation(space_invitation.id)
 
-    assert_equal space_user, owner
+    assert_equal space_invitation, result
   end
 
+  test "#find_space_invitation raises error when the space invitation is not found" do
+    space = create_space
+
+    assert_raises ActiveRecord::RecordNotFound do
+      space.find_space_invitation(99999)
+    end
+  end
 
   #########################################################
   # .ownership_limit_reached_for_user?
@@ -506,6 +543,63 @@ class SpaceTest < ActiveSupport::TestCase
     assert_equal :invalid_role, result[:error]
     assert_equal "cannot assign tombstoned role when resurrecting a user", result[:error_message]
     assert_nil space_user.user_id
+  end
+
+  #########################################################
+  # #invite_user
+  #########################################################
+
+  test "#invite_user is successful with valid params" do
+    space, space_user, _user = create_space_with_user
+
+    result = nil
+    assert_difference "SpaceInvitation.count", 1 do
+      result = space.invite_user(email: "invitee@test.com", role: :standard, inviter: space_user)
+    end
+
+    assert result[:success]
+    assert result[:space_invitation].is_a?(SpaceInvitation)
+    assert result[:space_invitation].persisted?
+    assert_equal "invitee@test.com", result[:space_invitation].email
+    assert_equal "standard", result[:space_invitation].role
+    assert_equal space_user.id, result[:space_invitation].inviter_id
+  end
+
+  test "#invite_user fails with invalid params" do
+    space, space_user, _user = create_space_with_user
+
+    result = nil
+    assert_no_difference "SpaceInvitation.count" do
+      result = space.invite_user(email: "invalid-email", role: :standard, inviter: space_user)
+    end
+
+    refute result[:success]
+    assert_equal :invalid_record, result[:error]
+    assert result[:space_invitation].errors.any?
+  end
+
+  #########################################################
+  # #withdraw_invitation
+  #########################################################
+
+  test "#withdraw_invitation is successful with valid id" do
+    space, space_user, _user = create_space_with_user
+    space_invitation = create_space_invitation(space: space, inviter: space_user, email: "invitee@test.com")
+
+    result = nil
+    assert_difference "SpaceInvitation.count", -1 do
+      result = space.withdraw_invitation(space_invitation_id: space_invitation.id)
+    end
+
+    assert result[:success]
+  end
+
+  test "#withdraw_invitation raises error when not found" do
+    space = create_space
+
+    assert_raises ActiveRecord::RecordNotFound do
+      space.withdraw_invitation(space_invitation_id: 99999)
+    end
   end
 
   #########################################################

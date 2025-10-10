@@ -32,12 +32,20 @@ class Space < ApplicationRecord
     space_users.find_owner
   end
 
+  def find_space_invitation(space_invitation_id)
+    space_invitations.find(space_invitation_id)
+  end
+
   def find_space_user_by_user!(user)
     space_users.where(user_id: user.id).take!
   end
 
   def find_space_user(id)
     space_users.alive.find(id)
+  end
+
+  def all_space_invitations
+    space_invitations.order(created_at: :asc)
   end
 
   def all_space_users(include_user: true)
@@ -81,6 +89,24 @@ class Space < ApplicationRecord
     end
 
     raise e # exceptional if space_user
+  end
+
+  def invite_user(email:, role:, inviter:)
+    space_invitation = space_invitations.new(email:, role:, inviter:)
+    if space_invitation.save
+      { success: true, space_invitation: space_invitation }
+    else
+      { success: false, error: :invalid_record, space_invitation: space_invitation }
+    end
+  end
+
+  def withdraw_invitation(space_invitation_id:)
+    space_invitation = find_space_invitation(space_invitation_id)
+    if space_invitation.destroy
+      { success: true }
+    else
+      { success: false, error: :invalid_record, space_invitation: space_invitation }
+    end
   end
 
   def add_user(user:, role: :standard)

@@ -18,13 +18,12 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_15_182761) do
     t.bigint "inviter_id", null: false
     t.bigint "space_id", null: false
     t.string "email", null: false
-    t.string "role", default: "regular", null: false
+    t.integer "role", null: false
     t.string "token", null: false
-    t.datetime "expires_at"
-    t.integer "status", default: 0, null: false
+    t.datetime "expires_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["email"], name: "index_space_invitations_on_email"
+    t.index ["email", "space_id"], name: "index_space_invitations_on_email_and_space_id", unique: true
     t.index ["inviter_id"], name: "index_space_invitations_on_inviter_id"
     t.index ["space_id"], name: "index_space_invitations_on_space_id"
     t.index ["token"], name: "index_space_invitations_on_token", unique: true
@@ -68,8 +67,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_09_15_182761) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "space_invitations", "space_users", column: "inviter_id"
   add_foreign_key "space_invitations", "spaces"
-  add_foreign_key "space_invitations", "users", column: "inviter_id"
   add_foreign_key "space_users", "spaces"
   add_foreign_key "space_users", "users"
 end

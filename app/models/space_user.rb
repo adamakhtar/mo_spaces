@@ -3,8 +3,10 @@ class SpaceUser < ApplicationRecord
   ADMIN_ROLE = :admin
   STANDARD_ROLE = :standard
   TOMBSTONED_ROLE = :tombstoned
+  ROLES_ENUM_MAPPING = { OWNER_ROLE => 0, ADMIN_ROLE => 1, STANDARD_ROLE => 2, TOMBSTONED_ROLE => 100 }.freeze
   ALIVE_ROLES = [ OWNER_ROLE, ADMIN_ROLE, STANDARD_ROLE ].freeze
   DEAD_ROLES = [ TOMBSTONED_ROLE ].freeze
+  INVITEABLE_ROLES = [ ADMIN_ROLE, STANDARD_ROLE ].freeze
   # Roles that a user can be changed to
   ADJUSTABLE_ROLES = [ ADMIN_ROLE, STANDARD_ROLE ].freeze
   ADJUSTABLE_ROLES_FOR_SELECT = ADJUSTABLE_ROLES.map { |role| [ role.to_s.titleize, role ] }.freeze
@@ -19,7 +21,7 @@ class SpaceUser < ApplicationRecord
   scope :alive, -> { having_any_roles(ALIVE_ROLES) }
   scope :excluding_owner, -> { having_no_roles([ OWNER_ROLE ]) }
 
-  enum :role, { OWNER_ROLE => 0, ADMIN_ROLE => 1, STANDARD_ROLE => 2, TOMBSTONED_ROLE => 100 }, suffix: true
+  enum :role, ROLES_ENUM_MAPPING, suffix: true
 
   validates :user_id, presence: true, unless: :tombstoned_role?
   validates :space_id, presence: true

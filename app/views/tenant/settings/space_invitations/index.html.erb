@@ -1,0 +1,10 @@
+<h1>Invite more users to <%= @space.name %></h1>
+
+<% @space_invitations.each do |space_invitation| %>
+  <div>
+    <%= space_invitation.email %>
+    <%= space_invitation.role %>
+    <%= space_invitation.expires_at %>
+    <%= link_to "Withdraw", tenant_settings_space_invitation_path(space_invitation), method: :delete, data: { turbo_confirm: "Are you sure you want to withdraw this invitation?" } %>
+  </div>
+<% end %>
