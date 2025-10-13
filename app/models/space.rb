@@ -24,6 +24,10 @@ class Space < ApplicationRecord
     self.joins(:space_users).merge(user.space_users.having_any_roles(having_any_roles))
   end
 
+  def self.find_by_invitation_token(token)
+    joins(:space_invitations).merge(SpaceInvitation.where(token:)).take!
+  end
+
   def self.ownership_limit_reached_for_user?(user:)
     total_spaces_for(user:, having_any_roles: SpaceUser::OWNER_ROLE) >= MoGroups.config.space_ownership_limit_per_user
   end
@@ -34,6 +38,10 @@ class Space < ApplicationRecord
 
   def find_space_invitation(space_invitation_id)
     space_invitations.find(space_invitation_id)
+  end
+
+  def find_space_invitation_by_token(token)
+    space_invitations.find_by_token!(token)
   end
 
   def find_space_user_by_user!(user)
@@ -107,6 +115,15 @@ class Space < ApplicationRecord
     else
       { success: false, error: :invalid_record, space_invitation: space_invitation }
     end
+  end
+
+  def verify_invitation(token:, redeemer: nil)
+    space_invitation = space_invitations.find_by_token(token)
+
+    {
+      success: true,
+      space_invitation_status: SpaceInvitationStatus.new(space_invitation:, redeemer:)
+    }
   end
 
   def add_user(user:, role: :standard)

@@ -7,12 +7,11 @@ class ApplicationController < ActionController::Base
 
   rescue_from Pundit::NotAuthorizedError, with: :rescue_pundit_not_authorized_error
 
-  alias_method :original_authenticate_user!, :authenticate_user!
+  before_action :set_current
 
   private
 
-  def authenticate_user!
-    original_authenticate_user!
+  def set_current
     Current.user = current_user
   end
 

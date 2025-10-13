@@ -5,6 +5,8 @@ class SpaceInvitation < ApplicationRecord
   belongs_to :inviter, class_name: "SpaceUser"
   belongs_to :space
 
+  scope :active, -> { where("expires_at > ?", Time.current) }
+
   has_secure_token :token
 
   enum :role, ROLES_ENUM_MAPPING, suffix: true
@@ -18,8 +20,24 @@ class SpaceInvitation < ApplicationRecord
 
   before_validation :set_defaults
 
+  def self.find_by_token(token)
+    active.find_by(token:)
+  end
+
   def set_defaults
     self.role ||= SpaceUser::STANDARD_ROLE
     self.expires_at ||= 1.day.from_now
+  end
+
+  def is_for?(email_address)
+    self.email == email_address
+  end
+
+  def active?
+    !expired?
+  end
+
+  def expired?
+    expires_at <= Time.current
   end
 end

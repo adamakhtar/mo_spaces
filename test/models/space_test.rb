@@ -73,6 +73,53 @@ class SpaceTest < ActiveSupport::TestCase
   end
 
   #########################################################
+  # .find_by_invitation_token
+  #########################################################
+
+  test ".find_by_invitation_token returns the space when given a valid token" do
+    space, space_user, _user = create_space_with_user
+    space_invitation = create_space_invitation(space: space, email: "invitee@test.com", role: :standard, inviter: space_user)
+
+    result = Space.find_by_invitation_token(space_invitation.token)
+
+    assert_equal space, result
+  end
+
+  test ".find_by_invitation_token raises error when given an invalid token" do
+    assert_raises ActiveRecord::RecordNotFound do
+      Space.find_by_invitation_token("xxx_invalid_token")
+    end
+  end
+
+  #########################################################
+  # .ownership_limit_reached_for_user?
+  #########################################################
+
+  test ".ownership_limit_reached_for_user? returns true when user owns more spaces than config allows" do
+    with_stubbed_config(space_ownership_limit_per_user: 1) do
+      user = create_user(email: "test@test.com")
+      space_a = create_space(name: "Space A")
+      space_b = create_space(name: "Space B")
+      space_c = create_space(name: "Space C")
+      create_space_user(user:, space: space_a, role: :owner)
+      create_space_user(user:, space: space_b, role: :standard)
+      create_space_user(user:, space: space_c, email: user.email, role: :tombstoned, tombstoned_at: Time.current)
+
+      assert Space.ownership_limit_reached_for_user?(user:)
+    end
+  end
+
+  test ".ownership_limit_reached_for_user? returns false when user owns less spaces than config allows" do
+    with_stubbed_config(space_ownership_limit_per_user: 2) do
+      user = create_user(email: "test@test.com")
+      space_a = create_space(name: "Space A")
+      create_space_user(user:, space: space_a, role: :owner)
+
+      refute Space.ownership_limit_reached_for_user?(user:)
+    end
+  end
+
+  #########################################################
   # #all_space_invitations
   #########################################################
 
@@ -183,30 +230,23 @@ class SpaceTest < ActiveSupport::TestCase
   end
 
   #########################################################
-  # .ownership_limit_reached_for_user?
+  # #find_space_invitation_by_token
   #########################################################
 
-  test ".ownership_limit_reached_for_user? returns true when user owns more spaces than config allows" do
-    with_stubbed_config(space_ownership_limit_per_user: 1) do
-      user = create_user(email: "test@test.com")
-      space_a = create_space(name: "Space A")
-      space_b = create_space(name: "Space B")
-      space_c = create_space(name: "Space C")
-      create_space_user(user:, space: space_a, role: :owner)
-      create_space_user(user:, space: space_b, role: :standard)
-      create_space_user(user:, space: space_c, email: user.email, role: :tombstoned, tombstoned_at: Time.current)
+  test "#find_space_invitation_by_token returns the space invitation for the space when found" do
+    space, space_user, _user = create_space_with_user
+    space_invitation = create_space_invitation(space: space, email: "invitee@test.com", role: :standard, inviter: space_user)
 
-      assert Space.ownership_limit_reached_for_user?(user:)
-    end
+    result = space.find_space_invitation_by_token(space_invitation.token)
+
+    assert_equal space_invitation, result
   end
 
-  test ".ownership_limit_reached_for_user? returns false when user owns less spaces than config allows" do
-    with_stubbed_config(space_ownership_limit_per_user: 2) do
-      user = create_user(email: "test@test.com")
-      space_a = create_space(name: "Space A")
-      create_space_user(user:, space: space_a, role: :owner)
+  test "#find_space_invitation_by_token raises error when the space invitation is not found" do
+    space = create_space
 
-      refute Space.ownership_limit_reached_for_user?(user:)
+    assert_raises ActiveRecord::RecordNotFound do
+      space.find_space_invitation_by_token("xxx_invalid_token")
     end
   end
 

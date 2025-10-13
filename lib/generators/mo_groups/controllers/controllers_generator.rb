@@ -13,12 +13,13 @@ module MoGroups
 
             alias_method :authenticate_user!, :original_devise_authenticate_user!
 
-            def authenticate_user!
-              original_devise_authenticate_user!
-              Current.user = current_user
-            end
+            before_action :set_current
 
             protected
+
+            def set_current
+              Current.user = current_user
+            end
 
             def rescue_pundit_not_authorized_error(exception)
               flash[:alert] = "You are not authorized to access this page."
@@ -37,6 +38,9 @@ module MoGroups
       def add_routes
         routes = <<~RUBY
           resources :spaces, only: [:index, :new, :create]
+
+          get "space_invitation_confirmations(/:token)", to: "space_invitation_confirmations#show", as: :space_invitation_confirmation
+          post "space_invitation_confirmations", to: "space_invitation_confirmations#create", as: :space_invitation_confirmations
 
           constraints subdomain: MoGroups.config.subdomain_regex do
             namespace :tenant do
