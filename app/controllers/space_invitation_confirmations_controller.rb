@@ -4,15 +4,13 @@ class SpaceInvitationConfirmationsController < ApplicationController
   def show
     set_session(@space_invitation.token)
 
-    if !@space_invitation.active? || current_user_is_not_intended_recipient?(@space_invitation)
+    if invalid_invitation?
       clear_session
       withdraw_invitation
-      redirect_invalid_invitation_access
+      return redirect_invalid_invitation_access
     end
-  end
 
-
-  def create
+    Current.user.present? ? redirect_to(spaces_path) : render(:show)
   end
 
   private
@@ -27,10 +25,8 @@ class SpaceInvitationConfirmationsController < ApplicationController
     redirect_invalid_invitation_access
   end
 
-  # if the user is logged in at this point ensure they are the intended recipient and not stealing
-  # someone else's invite link to gain unauthorized access to the space
-  def current_user_is_not_intended_recipient?(space_invitation)
-    Current.user && !space_invitation.is_for?(Current.user.email)
+  def invalid_invitation?
+    !@space_invitation.active?
   end
 
   def redirect_invalid_invitation_access

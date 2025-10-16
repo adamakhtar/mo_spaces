@@ -1,9 +1,4 @@
 <h1><%= @space_invitation.inviter.email %> has invited you to join <%= @space_invitation.space.name %></h1>
-<% if Current.user.present? %>
-  <%= button_to "Accept and join", space_invitation_confirmation_path(@space_invitation.token) %>
-  <p>If you do not wish to join you can simply ignore this invitation.</p>
-<% else %>
-  <p>To accept the invitation, please sign in or register.</p>
-  <%= link_to "Sign in", new_user_session_path %>
-  <%= link_to "Register", new_user_registration_path %>
-<% end %>
+<p>To accept the invitation, please sign in or register.</p>
+<%= link_to "Sign in", new_user_session_path %>
+<%= link_to "Register", new_user_registration_path %>
