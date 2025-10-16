@@ -2,6 +2,7 @@ class Tenant::BaseController < ApplicationController
   before_action :authenticate_user!
   before_action :load_space_user_and_space!
   before_action :authorize_space!
+  before_action :track_last_accessed_space
   after_action :verify_authorized
 
   rescue_from Pundit::NotAuthorizedError, with: :rescue_pundit_not_authorized_error
@@ -22,6 +23,10 @@ class Tenant::BaseController < ApplicationController
 
   def pundit_user
     Current.space_user
+  end
+
+  def track_last_accessed_space
+    session[:last_accessed_space_id] = Current.space.id
   end
 
   def rescue_pundit_not_authorized_error(exception)

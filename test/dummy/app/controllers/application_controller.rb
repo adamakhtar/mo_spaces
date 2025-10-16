@@ -11,6 +11,10 @@ class ApplicationController < ActionController::Base
 
   private
 
+  def after_sign_in_path_for(resource)
+    session_switchboard_path
+  end
+
   def set_current
     Current.user = current_user
   end

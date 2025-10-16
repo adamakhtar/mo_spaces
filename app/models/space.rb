@@ -66,13 +66,9 @@ class Space < ApplicationRecord
     space_users.alive.excluding_owner.order(role: :asc)
   end
 
-  private
-
   def self.total_spaces_for(user:, having_any_roles: SpaceUser::ALIVE_ROLES)
     all_for_user(user:, having_any_roles:).count()
   end
-
-  public
 
   #########################################################
   # 🪄 Commands

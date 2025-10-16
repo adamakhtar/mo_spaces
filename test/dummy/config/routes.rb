@@ -10,8 +10,8 @@ Rails.application.routes.draw do
   # routes file
   resources :spaces, only: [ :index, :new, :create ]
 
+  get "sessions_switchboard", to: "session_switchboard#redirect", as: :session_switchboard
   get "space_invitation_confirmations(/:token)", to: "space_invitation_confirmations#show", as: :space_invitation_confirmation
-  post "space_invitation_confirmations", to: "space_invitation_confirmations#create", as: :space_invitation_confirmations
 
   # TODO - replace hardcoded regex with configurable option
   constraints subdomain: MoGroups.config.subdomain_regex do

@@ -21,6 +21,10 @@ module MoGroups
               Current.user = current_user
             end
 
+            def after_sign_in_path_for(resource)
+              session_switchboard_path
+            end
+
             def rescue_pundit_not_authorized_error(exception)
               flash[:alert] = "You are not authorized to access this page."
               redirect_to root_path
@@ -39,8 +43,9 @@ module MoGroups
         routes = <<~RUBY
           resources :spaces, only: [:index, :new, :create]
 
+          get "sessions_switchboard", to: "session_switchboard#redirect", as: :session_switchboard
+
           get "space_invitation_confirmations(/:token)", to: "space_invitation_confirmations#show", as: :space_invitation_confirmation
-          post "space_invitation_confirmations", to: "space_invitation_confirmations#create", as: :space_invitation_confirmations
 
           constraints subdomain: MoGroups.config.subdomain_regex do
             namespace :tenant do
