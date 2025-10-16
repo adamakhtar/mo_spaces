@@ -51,3 +51,6 @@ Rails.application.configure do
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
 end
+
+# configure tests to assume the app is running at the apex i.e. example.com and not the default www.example.com
+Rails.application.routes.default_url_options[:host] = "example.com"
